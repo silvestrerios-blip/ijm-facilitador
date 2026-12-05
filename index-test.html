@@ -856,14 +856,24 @@ function estadoFallo(e) {
   if (e.kind === 'red' || e.kind === 'lento') diagnosticar(ESTADO.ts, e);
 }
 async function hayInternet() {
-  if (!navigator.onLine) return false;
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 5000);
-  try {
-    await fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: ctl.signal });
-    return true;
-  } catch (e) { return false; }
-  finally { clearTimeout(t); }
+  if (navigator.onLine === false) return false;
+  // Varias comprobaciones en paralelo: basta con que responda una.
+  // Incluye la propia web (GitHub Pages), que los bloqueadores no suelen cortar.
+  const sondas = [
+    [location.href.split('#')[0].split('?')[0], 'same-origin'],
+    ['https://www.gstatic.com/generate_204', 'no-cors'],
+    ['https://www.cloudflare.com/cdn-cgi/trace', 'no-cors']
+  ];
+  const uno = ([url, modo]) => new Promise((ok, no) => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => { ctl.abort(); no(); }, 5000);
+    fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'n=' + Date.now(), { mode: modo === 'same-origin' ? 'cors' : modo, cache: 'no-store', signal: ctl.signal })
+      .then(() => { clearTimeout(t); ok(true); }, () => { clearTimeout(t); no(); });
+  });
+  return new Promise(res => {
+    let fallos = 0;
+    sondas.forEach(x => uno(x).then(() => res(true), () => { if (++fallos === sondas.length) res(false); }));
+  });
 }
 async function diagnosticar(token, e) {
   const net = await hayInternet();
