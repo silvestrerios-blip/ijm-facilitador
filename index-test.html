@@ -753,8 +753,22 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #btn-imprimir-sesion:hover{background:rgba(84,201,153,.12)}
 #franja-descarga{position:absolute;left:0;top:0;bottom:0;width:calc(var(--cw,180px) + 28px);background:rgba(0,0,0,.2);border-right:1px dashed rgba(255,255,255,.18);pointer-events:none;z-index:1;display:none}
 #franja-descarga.on{display:block}
-#franja-descarga span{position:sticky;top:6px;display:block;text-align:center;font-size:8px;font-weight:800;letter-spacing:1.5px;color:rgba(255,255,255,.28);padding-top:2px}
+#franja-descarga span{position:sticky;top:1px;display:block;text-align:center;font-size:8px;line-height:10px;font-weight:800;letter-spacing:1.5px;color:rgba(255,255,255,.3)}
 @media print{#franja-descarga{display:none!important}}
+
+/* ── PRUEBA 07: herramientas en 2.ª fila, borrar columna, etiqueta de flecha ── */
+.tool-sep{width:1px;height:14px;background:rgba(255,255,255,.18);margin:0 4px;flex-shrink:0}
+#toolbar-row2 .chip-tool{height:20px;padding:0 8px;border-radius:5px;border-width:1px;flex-shrink:0}
+#toolbar-row2 .chip-tool svg{height:12px;width:auto}
+#col-btns .col-btn-del{height:22px;padding:0 9px;border-color:rgba(255,90,90,.55);color:#ff7070}
+#col-btns .col-btn-del:hover{border-color:#ff5050;color:#fff;background:rgba(255,80,80,.3)}
+.linea-label-inp:placeholder-shown:not(:focus){opacity:0}
+.linea-label-inp:placeholder-shown:not(:focus):hover{opacity:.9}
+#util-box{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+#util-box label{display:block;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px}
+#util-box input{width:100%;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:12px;font-family:'Outfit',sans-serif}
+#util-box input::placeholder{color:rgba(255,255,255,.3)}
+#util-box small{display:block;min-height:14px;margin-top:5px;font-size:10px;color:#ff9b9b}
 </style>
 </head>
 <body>
@@ -824,26 +838,6 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       </svg>
     </div>
 
-    <div class="sep"></div>
-    <div class="chip" onclick="crearNota()" title="Nota libre">
-      <svg style="width:22px;height:18px;vertical-align:middle;flex-shrink:0" viewBox="0 0 22 18">
-        <rect x="0" y="1" width="22" height="16" rx="3" fill="rgba(84,201,153,0.15)" stroke="#54C999" stroke-width="1.3"/>
-        <text x="11" y="14" font-family="sans-serif" font-size="13" font-weight="900" fill="#54C999" text-anchor="middle">T</text>
-      </svg>
-    </div>
-    <div class="chip" onclick="toggleFlechaMenu(event)" title="Añadir flecha">
-      <svg style="width:20px;height:14px;vertical-align:middle;flex-shrink:0" viewBox="0 0 20 14" fill="none">
-        <path d="M1 7 L19 7" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M14 3 L19 7 L14 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M6 3 L1 7 L6 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <div class="chip" onclick="crearLineaFlecha()" title="Línea con flecha">
-      <svg style="width:22px;height:14px;flex-shrink:0" viewBox="0 0 22 14" fill="none">
-        <line x1="1" y1="7" x2="18" y2="7" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
-        <polygon points="18,3 22,7 18,11" fill="#54C999"/>
-      </svg>
-    </div>
   </div>
   <div class="sep"></div>
   <div class="tb-right">
@@ -863,8 +857,8 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       <button class="col-btn" onclick="sacarColumna(2)" title="2 cartas">2</button>
       <button class="col-btn" onclick="sacarColumna(3)" title="3 cartas">3</button>
       <button class="col-btn" onclick="sacarColumna(5)" title="5 cartas">5</button>
-      <button class="col-btn col-btn-del" onclick="borrarColumna()" title="Borrar selecci&#243;n">
-        <svg viewBox="0 0 16 16" fill="none" width="10" height="10">
+      <button class="col-btn col-btn-del" onclick="borrarColumna()" title="Borrar columna de descarga (solo las cartas que siguen en ella)">
+        <svg viewBox="0 0 16 16" fill="none" width="16" height="16">
           <path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
           <line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
           <line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
@@ -875,8 +869,30 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       <span id="subgrupo-grupo-label"></span>
       <span id="subgrupo-activo-label"></span>
     </div>
-    <button id="chip-grupos" class="col-btn" onclick="toggleGruposRow(event)" style="font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">GRUPOS</button>
+    <button id="chip-grupos" class="col-btn" onclick="toggleGruposRow(event)" style="display:none;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">GRUPOS</button>
     <button class="col-btn" onclick="toggleMantelMenu(event)" id="btn-mantel" style="font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">DIN&#193;MICAS</button>
+    <span class="tool-sep"></span>
+    <div id="tools-anot" style="display:flex;gap:4px;align-items:center">
+    <div class="chip chip-tool" onclick="crearNota()" title="Nota libre">
+      <svg style="width:22px;height:18px;vertical-align:middle;flex-shrink:0" viewBox="0 0 22 18">
+        <rect x="0" y="1" width="22" height="16" rx="3" fill="rgba(84,201,153,0.15)" stroke="#54C999" stroke-width="1.3"/>
+        <text x="11" y="14" font-family="sans-serif" font-size="13" font-weight="900" fill="#54C999" text-anchor="middle">T</text>
+      </svg>
+    </div>
+    <div class="chip chip-tool" onclick="toggleFlechaMenu(event)" title="Añadir flecha">
+      <svg style="width:20px;height:14px;vertical-align:middle;flex-shrink:0" viewBox="0 0 20 14" fill="none">
+        <path d="M1 7 L19 7" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M14 3 L19 7 L14 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M6 3 L1 7 L6 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="chip chip-tool" onclick="crearLineaFlecha()" title="Línea con flecha">
+      <svg style="width:22px;height:14px;flex-shrink:0" viewBox="0 0 22 14" fill="none">
+        <line x1="1" y1="7" x2="18" y2="7" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
+        <polygon points="18,3 22,7 18,11" fill="#54C999"/>
+      </svg>
+    </div>
+    </div>
     <div style="flex:1"></div>
     <div style="display:flex;align-items:center;gap:5px;margin-right:4px">
       <span style="font-size:9px;color:rgba(255,255,255,.35);font-weight:700">&#128269;</span>
@@ -934,15 +950,21 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
         <button id="btn-imprimir-sesion" onclick="imprimirDesdePanel()">&#128424; Imprimir mesa</button>
         <button id="btn-cerrar-sesion" onclick="cerrarSesion()">Cerrar y guardar sesi&#243;n</button>
       </div>
-      <div id="estado-box">
+      <div id="estado-box" style="display:none">
         <p id="estado-conexion">Comprobando conexi&#243;n&#8230;</p>
         <p id="estado-detalle"></p>
         <div id="estado-pend"></div>
         <button id="btn-reintentar" onclick="reintentarAhora()">Reintentar ahora</button>
       </div>
+      <div id="util-box">
+        <label for="inp-cmd">Utilidades</label>
+        <input id="inp-cmd" type="text" placeholder="Escribe un comando y pulsa Intro" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')ejecutarComando(this.value)">
+        <small id="cmd-ayuda"></small>
+      </div>
     </div>
     <div id="tc-historial" style="display:none">
       <input id="h-search" type="text" placeholder="&#128269; Buscar participante..." oninput="filtrarHistorial(this.value)">
+      <label id="h-vacias-wrap" style="display:none;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.55);margin:6px 0"><input type="checkbox" id="h-ocultar-vacias" onchange="cargarHistorial()"> Ocultar sesiones vac&#237;as (0 cartas)</label>
       <div id="historial-list"><div class="empty-p"><div class="ei">&#128203;</div>Cargando...</div></div>
     </div>
     <div id="tc-stats" style="display:none"><div id="stats-content"><div class="empty-p"><div class="ei">&#128202;</div>Cargando...</div></div></div>
@@ -1081,7 +1103,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 06</div>
+<div id="ribbon-prueba">PRUEBA 07</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1462,6 +1484,28 @@ function pintarEstado() {
   }
 }
 
+
+// ── Casilla de comandos (Utilidades) ──
+const COMANDOS = {
+  grupo:  () => { cerrarPanel(); toggleGruposRow({stopPropagation(){}}); },   // abre o cierra la fila de grupos
+};
+COMANDOS.grupos = COMANDOS.grupo;
+function ejecutarComando(txt){
+  const c=String(txt||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const ay=document.getElementById('cmd-ayuda'), inp=document.getElementById('inp-cmd');
+  if(!c){ if(ay)ay.textContent=''; return; }
+  if(COMANDOS[c]){ if(inp)inp.value=''; if(ay)ay.textContent=''; COMANDOS[c](); return; }
+  if(ay) ay.textContent='Comando no reconocido.';
+}
+
+// El bloque «Estado» del menú solo aparece si hay un problema o envíos pendientes
+const _pintarEstadoBase = pintarEstado;
+pintarEstado = function(){
+  _pintarEstadoBase();
+  const d=document.getElementById('sync-dot'), b=document.getElementById('estado-box');
+  if(b&&d) b.style.display=(d.className==='fallo'||d.className==='pend')?'':'none';
+};
+
 async function checkConexion() {
   if (!usuario) return;
   try { await sbAuth('sesiones?limit=1&select=id'); } catch (e) { /* sbAuth ya registra el motivo */ }
@@ -1721,17 +1765,22 @@ async function generarPDF(sesion, cartas, notas){
   const fechaLimpia = fFecha(sesion.fecha).replace(/\//g,'-');
   document.title = `IJM-${sesion.participante}-${fechaLimpia}`;
 
-  // Ajustar la mesa al ancho y alto de la hoja A4 horizontal (cartas fuera de la hoja se cortaban)
+  // Orientación y zoom automáticos según la forma del contenido colocado
   const _mesaEl=document.getElementById('mesa');
-  let _maxR=_mesaEl.offsetWidth,_maxB=0;
-  _mesaEl.querySelectorAll('.carta,.carta-nota,.carta-flecha-wrap').forEach(el=>{
+  let _maxR=0,_maxB=0;
+  _mesaEl.querySelectorAll('.carta,.carta-nota,.carta-flecha-wrap,.linea-wrap .linea-handle').forEach(el=>{
     _maxR=Math.max(_maxR,el.offsetLeft+el.offsetWidth+10);
     _maxB=Math.max(_maxB,el.offsetTop+el.offsetHeight+10);
   });
-  const _k=Math.min(1,_maxR>0?1040/_maxR:1,_maxB>0?640/_maxB:1);
+  if(_maxR<=0)_maxR=_mesaEl.offsetWidth; if(_maxB<=0)_maxB=1;
+  const _kH=Math.min(1,1040/_maxR,640/_maxB);     // A4 horizontal
+  const _kV=Math.min(1,700/_maxR,960/_maxB);      // A4 vertical
+  const _vertical=_kV>_kH*1.1;                    // vertical solo si gana claramente
+  const _k=_vertical?_kV:_kH;
+  document.querySelectorAll('#print-zoom').forEach(e=>e.remove());
   const _zs=document.createElement('style');
   _zs.id='print-zoom';
-  _zs.textContent='@media print{#mesa-wrap{zoom:'+_k.toFixed(3)+'}}';
+  _zs.textContent='@page{size:A4 '+(_vertical?'portrait':'landscape')+';margin:10mm}@media print{#mesa-wrap{zoom:'+_k.toFixed(3)+'}}';
   document.head.appendChild(_zs);
 
   window.print();
@@ -2065,7 +2114,10 @@ function switchTab(tab){
 async function cargarHistorial(){
   const el=document.getElementById('historial-list');el.innerHTML='<div class="empty-p"><div class="ei">\u23f3</div>Cargando...</div>';
   try{
-    const filtro=usuario.esAdmin?'':`&facilitador_id=eq.${usuario.id}`;
+    const _con='&or=(n_cartas.gt.0,n_cartas.is.null)';   // sesiones con cartas (o sin dato: antiguas)
+    const _wrap=document.getElementById('h-vacias-wrap');if(_wrap)_wrap.style.display=usuario.esAdmin?'flex':'none';
+    const _ocultar=!!(document.getElementById('h-ocultar-vacias')||{}).checked;
+    const filtro=usuario.esAdmin?(_ocultar?_con:''):`&facilitador_id=eq.${usuario.id}${_con}`;
     historialData=await sbAuth(`sesiones?order=created_at.desc&limit=100${filtro}`)||[];
     renderHistorial(historialData);
   }catch(e){el.innerHTML='<div class="empty-p"><div class="ei">\ud83d\udce1</div>No se pudo cargar<br><small>'+esc((ESTADO.ok===false&&ESTADO.detalle)||motivoCorto(e))+'</small></div>';}
@@ -2076,8 +2128,8 @@ function renderHistorial(rows){
   if(!rows||rows.length===0){el.innerHTML='<div class="empty-p"><div class="ei">\ud83d\udced</div>Sin sesiones a\u00fan</div>';return;}
   el.innerHTML=rows.map(s=>`
     <div class="h-item" onclick="toggleDetalle('${s.id}')">
-      <h4>${s.participante}</h4>
-      <p>${fFecha(s.fecha)}${usuario.esAdmin&&s.facilitador_nombre?' \u00b7 '+s.facilitador_nombre:''}</p>
+      <h4>${esc(s.participante)}</h4>
+      <p>${fFecha(s.fecha)}${usuario.esAdmin&&s.facilitador_nombre?' \u00b7 '+esc(s.facilitador_nombre):''}</p>
       <span class="h-badge">${s.n_cartas||0} carta${s.n_cartas!==1?'s':''}</span>
       <div class="h-detail" id="det-${s.id}"><div class="empty-p" style="padding:10px 0"><div class="ei" style="font-size:20px">\u23f3</div></div></div>
     </div>`).join('');
@@ -2183,7 +2235,7 @@ async function cargarStats(){
   const el=document.getElementById('stats-content');
   el.innerHTML='<div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div>';
   try{
-    const rows=await sbAuth('sesiones?select=*&order=created_at.desc&limit=500')||[];
+    const rows=await sbAuth('sesiones?select=*&or=(n_cartas.gt.0,n_cartas.is.null)&order=created_at.desc&limit=500')||[];
     if(!rows.length){el.innerHTML='<div class="empty-p"><div class="ei">&#128237;</div>Sin datos aún</div>';return;}
     const facs=[...new Set(rows.map(r=>r.facilitador_nombre||'—'))].sort();
     const render=(fF,fP)=>{
@@ -3065,6 +3117,7 @@ function crearLineaFlecha(){
   makeDraggable(h2, (nx,ny)=>{ if(nx!==undefined){x2=nx;y2=ny;} return [x2,y2]; });
 
   container.addEventListener('mousedown', ()=>{ sel(container); container.style.zIndex=++zMax; });
+  container.addEventListener('dblclick', ()=>{ lbl.focus(); });
 
   updateLine();
   document.getElementById('mesa').appendChild(container);
