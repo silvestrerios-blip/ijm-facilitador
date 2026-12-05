@@ -871,7 +871,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     <div style="flex:1"></div>
     <div style="display:flex;align-items:center;gap:5px;margin-right:4px">
       <span style="font-size:9px;color:rgba(255,255,255,.35);font-weight:700">&#128269;</span>
-      <input id="scale-slider" type="range" min="25" max="150" value="50" oninput="setScale(this.value)" style="width:70px;accent-color:var(--v);height:3px;cursor:pointer">
+      <input id="scale-slider" type="range" min="25" max="150" value="100" oninput="setScale(this.value)" style="width:70px;accent-color:var(--v);height:3px;cursor:pointer">
       <span id="scale-val" style="font-size:9px;font-weight:700;color:var(--v);min-width:26px">50%</span>
     </div>
     <button id="btn-sesion-tb" class="col-btn" onclick="abrirPanel('sesion')" style="font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.4);color:rgba(255,255,255,.8)">&#9654; SESI&#211;N</button>
@@ -1068,7 +1068,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA</div>
+<div id="ribbon-prueba">PRUEBA 01</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1112,10 +1112,11 @@ async function doLogin(){
     cargarGrupos();
     actualizarBtnSesionToolbar();
     // Sincronizar escala con el slider al iniciar
-    const sliderVal = parseInt(document.getElementById('scale-slider').value) || 50;
+    const sliderVal = parseInt(document.getElementById('scale-slider').value) || 100;
     setScale(sliderVal);
     iniciarRefreshJWT();
     iniciarSincro();
+    abrirSesionInicial();
   }catch(e){errEl.textContent=e.message;}
   document.getElementById('btn-login').textContent='Entrar';
 }
@@ -1491,6 +1492,24 @@ function iniciarSincro() {
 }
 
 if(MODO_PRUEBA){document.body.classList.add('prueba');document.title='IJM Facilitador · PRUEBA';}
+
+
+// ── Sin sesión abierta no se pueden sacar cartas ──
+function requiereSesion(){
+  if(sesionActual) return true;
+  toast('Abre una sesi\u00f3n para empezar',3000);
+  abrirSesionInicial();
+  return false;
+}
+function abrirSesionInicial(){
+  document.getElementById('panel').classList.add('open');
+  switchTab('sesion');
+  setTimeout(()=>{const i=document.getElementById('inp-participante');if(i&&!sesionActual)i.focus();},60);
+}
+['sacarCarta','sacarColumna','sacarSubgrupo','sacarGrupoOnOff','confirmarCircular','setMantelProposito'].forEach(n=>{
+  const o=window[n];
+  window[n]=function(){ if(!requiereSesion()) return; return o.apply(this,arguments); };
+});
 
 function imgUrl(mazo,n){const m=MAZOS[mazo];return `${SB_URL}/storage/v1/object/public/${m.bucket}/${n}${m.ext}`;}
 function prgUrl(n){return `${SB_URL}/storage/v1/object/public/PRG/${n}.jpg`;}
@@ -2351,7 +2370,7 @@ window.addEventListener('resize', () => {
 // ═══════════════════════════════════════════
 // 📐 ESCALA Y ZOOM
 // ═══════════════════════════════════════════
-let escala = 75; // % default
+let escala = 100; // % default
 let mesaZoom = 1;
 let zoomTipMostrado = false;
 
