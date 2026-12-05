@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>IJM Facilitador</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#54C999">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IJM">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --v:  #54C999;
+  --vd: #3aaa7f;
+  --vl: rgba(84,201,153,.12);
+  --g:  #666;
+  --gc: #f4f4f4;
+  --b:  #fff;
+  --n:  #1a1a1a;
+  --r:  10px;
+  --sh: 0 2px 14px rgba(0,0,0,.10);
+  --nh: 60px;
+  --hh: 54px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--gc);
+  color:var(--n);
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── HEADER ── */
+#hdr{
+  position:fixed;top:0;left:0;right:0;
+  height:var(--hh);
+  background:var(--v);
+  display:flex;align-items:center;
+  padding:0 16px;
+  z-index:90;
+  box-shadow:0 2px 12px rgba(84,201,153,.35);
+}
+#hdr-logo{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:17px;font-weight:700;
+  color:#fff;letter-spacing:2px;
+  flex:1;
+}
+#hdr-logo span{opacity:.7;font-weight:500}
+#hdr-ses{
+  font-size:11px;color:rgba(255,255,255,.85);
+  text-align:right;line-height:1.35;max-width:140px;
+}
+
+/* ── SCROLL AREA ── */
+#content{
+  position:fixed;
+  top:var(--hh);
+  bottom:calc(var(--nh) + var(--safe-b));
+  left:0;right:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.screen{display:none;padding:14px 14px 24px;animation:fi .2s ease}
+.screen.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;bottom:0;left:0;right:0;
+  height:calc(var(--nh) + var(--safe-b));
+  padding-bottom:var(--safe-b);
+  background:#fff;
+  display:flex;
+  border-top:1px solid #e8e8e8;
+  z-index:90;
+}
+.nb{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;background:none;border:none;cursor:pointer;
+  color:#bbb;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.6px;
+  font-family:'DM Sans',sans-serif;
+  transition:color .15s;
+}
+.nb svg{width:22px;height:22px;stroke-width:1.8}
+.nb.on{color:var(--v)}
+
+/* ── CARD ── */
+.c{
+  background:#fff;border-radius:var(--r);
+  padding:16px;box-shadow:var(--sh);
+  margin-bottom:12px;
+}
+.ct{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--v);margin-bottom:12px;
+}
+
+/* ── BUTTONS ── */
+.btn{
+  display:block;width:100%;
+  padding:13px 18px;border-radius:var(--r);
+  border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;
+  transition:all .15s;text-align:center;
+}
+.btn:active{transform:scale(.97)}
+.bp{background:var(--v);color:#fff}
+.bs{background:var(--gc);color:var(--g)}
+.bo{background:transparent;border:2px solid var(--v);color:var(--v)}
+.btn-sm{padding:7px 14px;font-size:11px;width:auto;display:inline-block;margin:0}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+/* ── INPUTS ── */
+.field{margin-bottom:12px}
+label{
+  display:block;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;
+  color:var(--g);margin-bottom:5px;
+}
+input,select,textarea{
+  width:100%;padding:11px 13px;
+  border:2px solid #e8e8e8;border-radius:var(--r);
+  font-size:15px;background:#fff;color:var(--n);
+  outline:none;transition:border-color .2s;
+  font-family:'DM Sans',sans-serif;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--v)}
+
+/* ── INICIO ── */
+.hero{
+  text-align:center;padding:28px 0 20px;
+}
+.hero-icon{
+  width:72px;height:72px;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--v),var(--vd));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:34px;box-shadow:0 8px 24px rgba(84,201,153,.35);
+}
+.hero h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:22px;font-weight:700;letter-spacing:2px;
+  color:var(--v);text-transform:uppercase;
+}
+.hero p{font-size:13px;color:var(--g);margin-top:4px}
+
+/* ── BARAJA ── */
+.chips{
+  display:flex;gap:6px;overflow-x:auto;
+  padding:2px 0 8px;scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  padding:6px 13px;border-radius:20px;
+  border:2px solid #e0e0e0;background:#fff;
+  font-size:11px;font-weight:700;cursor:pointer;
+  white-space:nowrap;transition:all .15s;
+  font-family:'DM Sans',sans-serif;
+}
+.chip.on{border-color:var(--v);background:var(--v);color:#fff}
+
+#bara-wrap{
+  text-align:center;padding:14px 0;
+  position:relative;
+}
+#bara-img{
+  max-width:100%;max-height:46vh;
+  border-radius:12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.20);
+  object-fit:contain;display:none;
+}
+#bara-ph{
+  width:180px;height:252px;margin:0 auto;
+  background:linear-gradient(135deg,var(--v),var(--vd));
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:52px;font-weight:900;
+  box-shadow:0 8px 28px rgba(84,201,153,.35);
+  font-family:'Space Grotesk',sans-serif;
+}
+#bara-info{
+  text-align:center;font-size:12px;
+  color:var(--g);margin:8px 0 4px;min-height:18px;
+}
+
+/* ── VER FULLSCREEN ── */
+#ver{
+  position:fixed;inset:0;z-index:200;
+  background:#000;
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+#ver.on{display:flex}
+#ver img{max-width:100vw;max-height:100vh;object-fit:contain}
+#ver-close{
+  position:absolute;top:16px;right:16px;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.18);border:none;
+  color:#fff;font-size:22px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+#ver-lbl{
+  position:absolute;bottom:28px;
+  color:rgba(255,255,255,.65);
+  font-size:13px;font-weight:700;
+}
+
+/* ── DINÁMICAS ── */
+.din-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.din-btn{
+  background:#fff;border-radius:var(--r);
+  padding:18px 10px;text-align:center;
+  box-shadow:var(--sh);cursor:pointer;
+  transition:all .15s;border:2px solid transparent;
+}
+.din-btn:active{transform:scale(.96);border-color:var(--v)}
+.din-btn .ico{font-size:30px;margin-bottom:6px}
+.din-btn .nom{
+  font-size:12px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--g);
+}
+
+/* ── LAYOUT DINÁMICAS ── */
+.din-wrap{display:none}
+.din-head{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+  background:#fff;border-radius:var(--r);
+  padding:12px 14px;box-shadow:var(--sh);
+}
+.din-head h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:15px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+  color:var(--v);flex:1;
+}
+.bk{background:none;border:none;font-size:22px;cursor:pointer;color:var(--g)}
+
+/* ZONAS */
+.zona{
+  background:#fff;border-radius:var(--r);
+  padding:11px 12px;box-shadow:var(--sh);
+  margin-bottom:8px;
+}
+.zl{
+  font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;
+  color:var(--v);margin-bottom:7px;
+}
+.zc{
+  display:flex;flex-wrap:wrap;gap:6px;min-height:44px;
+  align-items:flex-start;
+}
+.ze{color:#ccc;font-size:12px;padding:4px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.nota{width:100%;margin-top:8px;min-height:52px;resize:none;font-size:13px}
+
+/* THUMBS */
+.thumb-w{position:relative;display:inline-block}
+.thumb{
+  width:48px;height:67px;border-radius:6px;
+  object-fit:cover;cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.15);
+  transition:transform .15s;display:block;
+}
+.thumb:active{transform:scale(1.08)}
+.thumb-n{
+  width:48px;height:67px;border-radius:6px;
+  background:linear-gradient(135deg,var(--v),var(--vd));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:13px;
+  cursor:pointer;box-shadow:0 2px 8px rgba(84,201,153,.3);
+  font-family:'Space Grotesk',sans-serif;
+}
+.rm{
+  position:absolute;top:-5px;right:-5px;
+  width:16px;height:16px;border-radius:50%;
+  background:#ff4455;color:#fff;border:none;
+  font-size:9px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;padding:0;
+}
+
+/* Piramide styling */
+.pnivel{
+  border-left:3px solid var(--v);
+  border-radius:0 var(--r) var(--r) 0;
+  background:#fff;padding:10px 12px;
+  box-shadow:var(--sh);margin-bottom:7px;
+}
+
+/* ── SESIONES ── */
+.ses-item{
+  background:#fff;border-radius:var(--r);
+  padding:13px 15px;box-shadow:var(--sh);
+  margin-bottom:9px;cursor:pointer;
+}
+.ses-item h3{font-size:15px;font-weight:700}
+.ses-item p{font-size:12px;color:var(--g);margin-top:3px}
+.badge{
+  display:inline-block;background:var(--v);
+  color:#fff;font-size:9px;font-weight:700;
+  padding:2px 8px;border-radius:8px;margin-top:5px;
+}
+
+/* ── COLOCAR PANEL ── */
+#colocar-panel{display:none}
+.zona-opts{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;
+}
+.zona-opt{
+  padding:7px 12px;border-radius:8px;
+  background:var(--gc);border:2px solid #e0e0e0;
+  font-size:11px;font-weight:700;cursor:pointer;
+  text-transform:uppercase;letter-spacing:.4px;
+  transition:all .15s;font-family:'DM Sans',sans-serif;
+}
+.zona-opt:active{background:var(--v);color:#fff;border-color:var(--v)}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:calc(var(--nh) + var(--safe-b) + 12px);
+  left:50%;transform:translateX(-50%);
+  background:rgba(26,26,26,.88);color:#fff;
+  padding:9px 18px;border-radius:20px;
+  font-size:13px;font-weight:500;z-index:300;
+  display:none;white-space:nowrap;backdrop-filter:blur(4px);
+}
+
+/* ── MODO PRUEBA + ESTADO DE SINCRONIZACIÓN ── */
+body.prueba #hdr{background:#E08A00}
+#sync-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px;vertical-align:middle;background:#bbb;border:1.5px solid rgba(255,255,255,.8)}
+#sync-dot.ok{background:#54C999}
+#sync-dot.pend{background:#FFD23F}
+#sync-dot.fallo{background:#E5484D}
+#sync-dot.wait{background:#bbb}
+#sync-bar{position:fixed;left:0;right:0;top:var(--hh);z-index:90;display:none;padding:7px 14px;font-size:12px;line-height:1.35;color:#5a4300;background:#FFF1C2;border-bottom:1px solid #f0d98a}
+#sync-bar.on{display:block}
+#sync-bar.fallo{color:#7a1d20;background:#FDE2E2;border-bottom-color:#f3b4b4}
+.pend-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee;font-size:13px}
+.pend-item span{font-size:12px;color:var(--g)}
+
+/* ── EMPTY STATE ── */
+.empty{
+  text-align:center;padding:40px 20px;
+  color:var(--g);font-size:14px;
+}
+.empty .ei{font-size:40px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header id="hdr">
+  <div id="hdr-logo">🌀 IJM <span>Facilitador</span><i id="sync-dot" class="wait" onclick="verEstado()"></i></div>
+  <div id="hdr-ses" onclick="verEstado()">Sin sesión</div>
+</header>
+
+<!-- ══ TOAST ══ -->
+<div id="sync-bar" onclick="verEstado()"></div>
+<div id="toast"></div>
+
+<!-- ══ VER FULLSCREEN ══ -->
+<div id="ver">
+  <button id="ver-close" onclick="cerrarVer()">✕</button>
+  <img id="ver-img" src="" alt="">
+  <div id="ver-lbl"></div>
+</div>
+
+<!-- ══ CONTENT ══ -->
+<div id="content">
+
+  <!-- ─ INICIO ─ -->
+  <div id="screen-inicio" class="screen on">
+    <div class="hero">
+      <div class="hero-icon">🌀</div>
+      <h2>IJM Facilitador</h2>
+      <p>Inner Journey Method™</p>
+    </div>
+
+    <div class="c" id="nueva-sesion-card">
+      <div class="ct">Nueva Sesión</div>
+      <div class="field">
+        <label>Participante</label>
+        <input id="inp-part" type="text" placeholder="Nombre...">
+      </div>
+      <div class="field">
+        <label>Fecha</label>
+        <input id="inp-fecha" type="date">
+      </div>
+      <div class="field">
+        <label>Tema / Intención</label>
+        <textarea id="inp-nota" rows="2" placeholder="Contexto de la sesión..."></textarea>
+      </div>
+      <button class="btn bp" onclick="iniciarSesion()">Iniciar Sesión</button>
+    </div>
+
+    <div class="c" id="sesion-activa-card" style="display:none">
+      <div class="ct">Sesión Activa</div>
+      <p id="sesion-info" style="margin-bottom:12px;font-weight:500"></p>
+      <p id="sesion-nota" style="font-size:13px;color:var(--g);margin-bottom:14px;font-style:italic"></p>
+      <button class="btn bo" onclick="cerrarSesion()">Cerrar Sesión</button>
+    </div>
+
+    <div class="c">
+      <div class="ct">Estado</div>
+      <p id="estado-conexion" style="font-size:13px;color:var(--g)">Comprobando conexión…</p>
+      <p id="estado-detalle" style="font-size:12px;color:var(--g);margin-top:4px"></p>
+      <div id="estado-pend"></div>
+      <div id="estado-antiguos"></div>
+      <button class="btn btn-sm bo" style="margin-top:10px" onclick="reintentarAhora()">Reintentar ahora</button>
+    </div>
+  </div>
+
+  <!-- ─ BARAJA ─ -->
+  <div id="screen-baraja" class="screen">
+    <div class="c" style="padding:12px">
+      <div class="ct">Submazo</div>
+      <div class="chips">
+        <div class="chip on"  onclick="setSubmazo('general',this)">General (107)</div>
+        <div class="chip"     onclick="setSubmazo('s',this)">S – Simbólico (54)</div>
+        <div class="chip"     onclick="setSubmazo('n',this)">N – Narrativo (54)</div>
+        <div class="chip"     onclick="setSubmazo('pal',this)">PAL – Palabra (33)</div>
+        <div class="chip"     onclick="setSubmazo('ic',this)">IC – Indicios (37)</div>
+      </div>
+    </div>
+
+    <div id="bara-wrap">
+      <div id="bara-ph">🃏</div>
+      <img id="bara-img" src="" alt="" onclick="verAmpliada()">
+    </div>
+    <div id="bara-info">Pulsa para sacar una carta aleatoria</div>
+
+    <div class="btn-row">
+      <button class="btn bp" onclick="sacarCarta()">🎲 Aleatoria</button>
+      <button class="btn bs" id="btn-ver" onclick="verAmpliada()" disabled>🔍 Ver grande</button>
+    </div>
+
+    <div id="colocar-panel" class="c" style="margin-top:12px">
+      <div class="ct">Colocar en dinámica activa</div>
+      <p style="font-size:12px;color:var(--g);margin-bottom:4px" id="din-activa-label">—</p>
+      <div class="zona-opts" id="zonas-opts"></div>
+    </div>
+  </div>
+
+  <!-- ─ DINÁMICAS ─ -->
+  <div id="screen-dinamicas" class="screen">
+
+    <!-- Menú principal -->
+    <div id="din-menu">
+      <div class="ct" style="margin-bottom:14px">Dinámicas IJM</div>
+      <div class="din-grid">
+        <div class="din-btn" onclick="abrirDin('sombra')">
+          <div class="ico">🌑</div><div class="nom">Sombra</div>
+        </div>
+        <div class="din-btn" onclick="abrirDin('proposito')">
+          <div class="ico">🎯</div><div class="nom">Propósito</div>
+        </div>
+        <div class="din-btn" onclick="abrirDin('piramide')">
+          <div class="ico">🔺</div><div class="nom">Pirámide</div>
+        </div>
+        <div class="din-btn" onclick="abrirDin('dafo')">
+          <div class="ico">⬡</div><div class="nom">DAFO</div>
+        </div>
+        <div class="din-btn" onclick="abrirDin('estrategia')">
+          <div class="ico" style="font-family:'Space Grotesk';font-size:26px;font-weight:900">Y</div>
+          <div class="nom">Y-Estrategia</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ SOMBRA ─ -->
+    <div id="din-sombra" class="din-wrap">
+      <div class="din-head">
+        <button class="bk" onclick="cerrarDin()">←</button>
+        <h2>🌑 Sombra</h2>
+        <button class="btn bp btn-sm" onclick="guardarDin('sombra')">💾 Guardar</button>
+      </div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Límite</div><div class="zc" id="zs-limite"><span class="ze">Sin cartas</span></div></div>
+        <div class="zona"><div class="zl">Frontera</div><div class="zc" id="zs-frontera"><span class="ze">Sin cartas</span></div></div>
+      </div>
+      <div class="zona"><div class="zl">No soy, ni nunca seré</div><div class="zc" id="zs-nunca"><span class="ze">Sin cartas</span></div></div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Potencial</div><div class="zc" id="zs-potencial"></div></div>
+        <div class="zona"><div class="zl">Debilidad</div><div class="zc" id="zs-debilidad"></div></div>
+      </div>
+      <div class="zona"><div class="zl">No soy, pero podría serlo</div><div class="zc" id="zs-podria"></div></div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Sombra</div><div class="zc" id="zs-sombra"></div></div>
+        <div class="zona"><div class="zl">Identidad</div><div class="zc" id="zs-identidad"></div></div>
+      </div>
+      <div class="zona"><div class="zl">Notas</div><textarea class="nota" id="nota-sombra" placeholder="Observaciones..."></textarea></div>
+    </div>
+
+    <!-- ─ PROPÓSITO ─ -->
+    <div id="din-proposito" class="din-wrap">
+      <div class="din-head">
+        <button class="bk" onclick="cerrarDin()">←</button>
+        <h2>🎯 Propósito</h2>
+        <button class="btn bp btn-sm" onclick="guardarDin('proposito')">💾 Guardar</button>
+      </div>
+      <div class="zona"><div class="zl">Propósito</div><div class="zc" id="zp-proposito"><span class="ze">Sin cartas</span></div></div>
+      <div class="zona"><div class="zl">Lo que me hace tambalear</div><div class="zc" id="zp-tambalear"></div></div>
+      <div class="zona"><div class="zl">Caída</div><div class="zc" id="zp-caida"></div></div>
+      <div class="zona"><div class="zl">Herramientas que me ayudan</div><div class="zc" id="zp-herramientas"></div></div>
+      <div class="zona"><div class="zl">Notas</div><textarea class="nota" id="nota-proposito" placeholder="Observaciones..."></textarea></div>
+    </div>
+
+    <!-- ─ PIRÁMIDE ─ -->
+    <div id="din-piramide" class="din-wrap">
+      <div class="din-head">
+        <button class="bk" onclick="cerrarDin()">←</button>
+        <h2>🔺 Pirámide</h2>
+        <button class="btn bp btn-sm" onclick="guardarDin('piramide')">💾 Guardar</button>
+      </div>
+      <div class="pnivel"><div class="zl">Objetivo</div><div class="zc" id="zpi-objetivo"><span class="ze">Sin cartas</span></div></div>
+      <div class="pnivel"><div class="zl">Crecimiento</div><div class="zc" id="zpi-crecimiento"></div></div>
+      <div class="g2">
+        <div class="pnivel"><div class="zl">Miedos</div><div class="zc" id="zpi-miedos"></div></div>
+        <div class="pnivel"><div class="zl">Creencias limitantes</div><div class="zc" id="zpi-creencias"></div></div>
+      </div>
+      <div class="pnivel"><div class="zl">Zona Cómoda</div><div class="zc" id="zpi-comoda"></div></div>
+      <div class="g3">
+        <div class="pnivel"><div class="zl">Madre</div><div class="zc" id="zpi-madre"></div></div>
+        <div class="pnivel"><div class="zl">Esencia</div><div class="zc" id="zpi-esencia"></div></div>
+        <div class="pnivel"><div class="zl">Padre</div><div class="zc" id="zpi-padre"></div></div>
+      </div>
+      <div class="g2">
+        <div class="pnivel"><div class="zl">Libre albedrío</div><div class="zc" id="zpi-albedrio"></div></div>
+        <div class="pnivel"><div class="zl">Azar</div><div class="zc" id="zpi-azar"></div></div>
+      </div>
+      <div class="pnivel"><div class="zl">Tesoro</div><div class="zc" id="zpi-tesoro"></div></div>
+      <div class="zona"><div class="zl">Notas</div><textarea class="nota" id="nota-piramide" placeholder="Observaciones..."></textarea></div>
+    </div>
+
+    <!-- ─ DAFO ─ -->
+    <div id="din-dafo" class="din-wrap">
+      <div class="din-head">
+        <button class="bk" onclick="cerrarDin()">←</button>
+        <h2>⬡ DAFO</h2>
+        <button class="btn bp btn-sm" onclick="guardarDin('dafo')">💾 Guardar</button>
+      </div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Valor</div><div class="zc" id="zd-valor"><span class="ze">Sin cartas</span></div></div>
+        <div class="zona"><div class="zl">Reto</div><div class="zc" id="zd-reto"></div></div>
+      </div>
+      <div class="g3">
+        <div class="zona"><div class="zl">Amenazas</div><div class="zc" id="zd-amenazas"></div></div>
+        <div class="zona"><div class="zl">Fortalezas</div><div class="zc" id="zd-fortalezas"></div></div>
+        <div class="zona"><div class="zl">Debilidades</div><div class="zc" id="zd-debilidades"></div></div>
+      </div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Sentimiento</div><div class="zc" id="zd-sentimiento"></div></div>
+        <div class="zona"><div class="zl">Equilibrador</div><div class="zc" id="zd-equilibrador"></div></div>
+      </div>
+      <div class="g3">
+        <div class="zona"><div class="zl">Necesidad</div><div class="zc" id="zd-necesidad"></div></div>
+        <div class="zona"><div class="zl">Deseo</div><div class="zc" id="zd-deseo"></div></div>
+        <div class="zona"><div class="zl">Oportunidades</div><div class="zc" id="zd-oportunidades"></div></div>
+      </div>
+      <div class="zona"><div class="zl">Notas</div><textarea class="nota" id="nota-dafo" placeholder="Observaciones..."></textarea></div>
+    </div>
+
+    <!-- ─ Y-ESTRATEGIA ─ -->
+    <div id="din-estrategia" class="din-wrap">
+      <div class="din-head">
+        <button class="bk" onclick="cerrarDin()">←</button>
+        <h2>Y-Estrategia</h2>
+        <button class="btn bp btn-sm" onclick="guardarDin('estrategia')">💾 Guardar</button>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="ct" style="text-align:center;margin-bottom:8px">Pasado</div>
+          <div class="zona"><div class="zl">Creencias</div><div class="zc" id="ze-creencias"><span class="ze">Sin cartas</span></div></div>
+          <div class="zona"><div class="zl">Valores</div><div class="zc" id="ze-valores"></div></div>
+          <div class="zona"><div class="zl">Experiencias</div><div class="zc" id="ze-experiencias"></div></div>
+        </div>
+        <div>
+          <div class="ct" style="text-align:center;margin-bottom:8px">Futuro</div>
+          <div class="zona"><div class="zl">Energía</div><div class="zc" id="ze-energia"></div></div>
+          <div class="zona"><div class="zl">Ilusión</div><div class="zc" id="ze-ilusion"></div></div>
+          <div class="zona"><div class="zl">Los sueños</div><div class="zc" id="ze-suenos"></div></div>
+        </div>
+      </div>
+      <div class="ct" style="text-align:center;margin:12px 0 8px">Estrategia</div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Creatividad</div><div class="zc" id="ze-creatividad"></div></div>
+        <div class="zona"><div class="zl">Sostén</div><div class="zc" id="ze-sosten"></div></div>
+      </div>
+      <div class="g2">
+        <div class="zona"><div class="zl">Viaje</div><div class="zc" id="ze-viaje"></div></div>
+        <div class="zona"><div class="zl">Aventura</div><div class="zc" id="ze-aventura"></div></div>
+      </div>
+      <div class="zona"><div class="zl">Notas</div><textarea class="nota" id="nota-estrategia" placeholder="Observaciones..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- ─ SESIONES ─ -->
+  <div id="screen-sesiones" class="screen">
+    <div class="ct" style="margin-bottom:14px">Historial de Sesiones</div>
+    <div id="ses-list">
+      <div class="empty"><div class="ei">📋</div>Cargando sesiones...</div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <button class="nb on" onclick="go('inicio',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Inicio
+  </button>
+  <button class="nb" onclick="go('baraja',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 9v6M9 12h6"/></svg>
+    Baraja
+  </button>
+  <button class="nb" onclick="go('dinamicas',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Dinámicas
+  </button>
+  <button class="nb" onclick="go('sesiones',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Sesiones
+  </button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ⚙️  CONFIGURACIÓN — rellena con tus datos de Supabase
+// ═══════════════════════════════════════════════════════
+const SB_URL  = 'https://lynqikyddjogbndaonia.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5bnFpa3lkZGpvZ2JuZGFvbmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxNDI5MjEsImV4cCI6MjA5MDcxODkyMX0.pAEaYp3VO2pwccFZpy60K-Plww2tj6swCGT42xqie7U';
+const BUCKET  = 'imagenes-IJM';
+const IMG_EXT = '.jpg';   // '.jpg' o '.png' según tu bucket
+
+// ═══════════════════════════════════════════════════════
+// 📦  SUBMAZOS
+// ═══════════════════════════════════════════════════════
+const SUBMAZOS = {
+  general:  { n:'General',         c: Array.from({length:107},(_,i)=>i+1) },
+  s:        { n:'S – Simbólico',   c: Array.from({length:54}, (_,i)=>(i+1)*2) },
+  n:        { n:'N – Narrativo',   c: Array.from({length:54}, (_,i)=>i*2+1) },
+  pal:      { n:'PAL – Palabra',   c: Array.from({length:33}, (_,i)=>i+26) },
+  ic:       { n:'IC – Indicios',   c: [103,93,71,87,82,95,67,108,86,104,99,101,63,
+                                         100,57,33,78,106,27,80,91,21,84,96,59,73,
+                                         102,76,29,17,89,37,23,97] }
+};
+
+// ═══════════════════════════════════════════════════════
+// 🗺️  ZONAS POR DINÁMICA
+// ═══════════════════════════════════════════════════════
+const ZONAS = {
+  sombra:    [
+    {id:'zs-limite',    l:'Límite'},
+    {id:'zs-frontera',  l:'Frontera'},
+    {id:'zs-nunca',     l:'No soy, ni nunca seré'},
+    {id:'zs-potencial', l:'Potencial'},
+    {id:'zs-debilidad', l:'Debilidad'},
+    {id:'zs-podria',    l:'No soy, pero podría serlo'},
+    {id:'zs-sombra',    l:'Sombra'},
+    {id:'zs-identidad', l:'Identidad'},
+  ],
+  proposito: [
+    {id:'zp-proposito',    l:'Propósito'},
+    {id:'zp-tambalear',    l:'Lo que me hace tambalear'},
+    {id:'zp-caida',        l:'Caída'},
+    {id:'zp-herramientas', l:'Herramientas'},
+  ],
+  piramide:  [
+    {id:'zpi-objetivo',   l:'Objetivo'},
+    {id:'zpi-crecimiento',l:'Crecimiento'},
+    {id:'zpi-miedos',     l:'Miedos'},
+    {id:'zpi-creencias',  l:'Creencias limitantes'},
+    {id:'zpi-comoda',     l:'Zona Cómoda'},
+    {id:'zpi-madre',      l:'Madre'},
+    {id:'zpi-esencia',    l:'Esencia'},
+    {id:'zpi-padre',      l:'Padre'},
+    {id:'zpi-albedrio',   l:'Libre albedrío'},
+    {id:'zpi-azar',       l:'Azar'},
+    {id:'zpi-tesoro',     l:'Tesoro'},
+  ],
+  dafo:      [
+    {id:'zd-valor',       l:'Valor'},
+    {id:'zd-reto',        l:'Reto'},
+    {id:'zd-amenazas',    l:'Amenazas'},
+    {id:'zd-fortalezas',  l:'Fortalezas'},
+    {id:'zd-debilidades', l:'Debilidades'},
+    {id:'zd-sentimiento', l:'Sentimiento'},
+    {id:'zd-equilibrador',l:'Equilibrador'},
+    {id:'zd-necesidad',   l:'Necesidad'},
+    {id:'zd-deseo',       l:'Deseo'},
+    {id:'zd-oportunidades',l:'Oportunidades'},
+  ],
+  estrategia:[
+    {id:'ze-creencias',   l:'Creencias (Pasado)'},
+    {id:'ze-valores',     l:'Valores (Pasado)'},
+    {id:'ze-experiencias',l:'Experiencias (Pasado)'},
+    {id:'ze-energia',     l:'Energía (Futuro)'},
+    {id:'ze-ilusion',     l:'Ilusión (Futuro)'},
+    {id:'ze-suenos',      l:'Los sueños (Futuro)'},
+    {id:'ze-creatividad', l:'Creatividad'},
+    {id:'ze-sosten',      l:'Sostén'},
+    {id:'ze-viaje',       l:'Viaje'},
+    {id:'ze-aventura',    l:'Aventura'},
+  ]
+};
+
+// ═══════════════════════════════════════════════════════
+// 🧠  ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════
+const S = {
+  sesion:   null,
+  submazo:  'general',
+  carta:    null,
+  dinamica: null,
+  zonas:    {}     // { zonaId: [num, ...] }
+};
+
+// ═══════════════════════════════════════════════════════
+// 🌐  SUPABASE HELPER — tiempo límite, reintento y motivo del fallo
+// ═══════════════════════════════════════════════════════
+// En la versión de prueba (archivo con "test" en el nombre) se activa
+// automáticamente la cabecera naranja y el prefijo [PRUEBA]. Al copiar este
+// contenido sobre index.html se desactiva solo, sin tocar nada.
+const MODO_PRUEBA = /test/i.test(location.pathname.split('/').pop() || '');
+const T_LECTURA   = 12000;   // ms máximos esperando una lectura
+const T_ESCRITURA = 20000;   // ms máximos esperando una escritura
+
+function SbError(kind, msg, status, detalle) {
+  const e = new Error(msg || kind);
+  e.kind = kind; e.status = status || 0; e.detalle = detalle || '';
+  return e;
+}
+const TRANSITORIOS = ['red', 'lento', 'servidor', 'limite'];
+function esTransitorio(e) { return !!e && TRANSITORIOS.indexOf(e.kind) !== -1; }
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const enc = s => encodeURIComponent(s == null ? '' : s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+function motivoCorto(e) {
+  switch (e && e.kind) {
+    case 'lento':    return 'Supabase tarda demasiado en responder.';
+    case 'red':      return 'No se llega a Supabase.';
+    case 'servidor': return `Supabase devuelve un error del servidor (HTTP ${e.status}).`;
+    case 'limite':   return 'Supabase ha alcanzado un límite de uso (HTTP 429).';
+    case 'permiso':  return `Supabase rechaza el acceso: permiso o clave (HTTP ${e.status}).`;
+    case 'tabla':    return `Supabase no encuentra la tabla (HTTP ${e.status}).`;
+    case 'datos':    return `Supabase rechaza los datos (HTTP ${e.status}): ${e.detalle || 'sin detalle'}`;
+    default:         return (e && e.message) || 'Error desconocido.';
+  }
+}
+
+async function sbOnce(path, opts, timeoutMs) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    let r;
+    try {
+      r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        method: opts.method || 'GET',
+        headers: Object.assign({
+          'apikey': SB_KEY,
+          'Authorization': `Bearer ${SB_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': opts.prefer || 'return=representation'
+        }, opts.headers || {}),
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: ctl.signal
+      });
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw SbError('lento');
+      throw SbError('red');
+    }
+    if (!r.ok) {
+      let txt = ''; try { txt = await r.text(); } catch (_) {}
+      let det = txt; try { const j = JSON.parse(txt); det = j.message || j.msg || j.hint || txt; } catch (_) {}
+      const st = r.status;
+      let kind = 'datos';
+      if (st === 401 || st === 403) kind = 'permiso';
+      else if (st === 404) kind = 'tabla';
+      else if (st === 429) kind = 'limite';
+      else if (st === 408) kind = 'lento';
+      else if (st >= 500) kind = 'servidor';
+      throw SbError(kind, 'HTTP ' + st, st, String(det).slice(0, 160));
+    }
+    // 201/204 sin contenido (p. ej. return=minimal): éxito, no hay JSON que leer
+    if (r.status === 204) return null;
+    try { return await r.json(); }
+    catch (e) {
+      if (e && e.name === 'AbortError') throw SbError('lento');
+      return null;
+    }
+  } finally { clearTimeout(timer); }
+}
+
+async function sb(path, opts = {}) {
+  const lectura  = (opts.method || 'GET') === 'GET';
+  const timeout  = opts.timeout || (lectura ? T_LECTURA : T_ESCRITURA);
+  const intentos = lectura ? 2 : 1;   // las escrituras no se repiten aquí: lo hace la cola
+  let ultimo;
+  for (let i = 0; i < intentos; i++) {
+    try {
+      const res = await sbOnce(path, opts, timeout);
+      estadoOk();
+      return res;
+    } catch (e) {
+      ultimo = e;
+      if (!esTransitorio(e) || i === intentos - 1) break;
+      await espera(1500);
+    }
+  }
+  estadoFallo(ultimo);
+  throw ultimo;
+}
+
+function imgUrl(n) {
+  return `${SB_URL}/storage/v1/object/public/${BUCKET}/${n}${IMG_EXT}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// 📡  ESTADO DE LA CONEXIÓN CON SUPABASE
+// ═══════════════════════════════════════════════════════
+let ESTADO = { ok: null, ts: 0 };
+
+function estadoOk() {
+  ESTADO = { ok: true, ts: Date.now() };
+  pintarEstado();
+}
+function estadoFallo(e) {
+  // Si Supabase contesta con un error de datos o de tabla, la conexión funciona
+  if (!e || e.kind === 'datos' || e.kind === 'tabla') { estadoOk(); return; }
+  ESTADO = { ok: false, kind: e.kind, status: e.status, detalle: motivoCorto(e), ts: Date.now() };
+  pintarEstado();
+  if (e.kind === 'red' || e.kind === 'lento') diagnosticar(ESTADO.ts, e);
+}
+async function hayInternet() {
+  if (!navigator.onLine) return false;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 5000);
+  try {
+    await fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: ctl.signal });
+    return true;
+  } catch (e) { return false; }
+  finally { clearTimeout(t); }
+}
+async function diagnosticar(token, e) {
+  const net = await hayInternet();
+  if (ESTADO.ts !== token || ESTADO.ok !== false) return;
+  ESTADO.detalle = net
+    ? motivoCorto(e) + ' El dispositivo sí tiene internet: el fallo está en Supabase (proyecto pausado o incidencia). Compruébalo en supabase.com.'
+    : 'Este dispositivo no tiene internet.';
+  pintarEstado();
+}
+
+// ═══════════════════════════════════════════════════════
+// 🧭  NAVEGACIÓN
+// ═══════════════════════════════════════════════════════
+function go(screen, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(`screen-${screen}`).classList.add('on');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.getElementById('content').scrollTop = 0;
+  if(screen==='sesiones') cargarSesiones();
+}
+
+// ═══════════════════════════════════════════════════════
+// 👤  SESIÓN
+// ═══════════════════════════════════════════════════════
+async function iniciarSesion() {
+  const part  = document.getElementById('inp-part').value.trim();
+  const fecha = document.getElementById('inp-fecha').value;
+  const nota  = document.getElementById('inp-nota').value.trim();
+  if(!part)  { toast('Introduce el nombre del participante'); return; }
+  if(!fecha) { toast('Selecciona la fecha'); return; }
+
+  // Primero se guarda en este dispositivo (cola) y luego se envía a Supabase:
+  // así la sesión nunca se pierde aunque Supabase no responda.
+  const nombre = MODO_PRUEBA ? '[PRUEBA] ' + part : part;
+  const lid = 'L-' + uid();
+  encolar({ id: uid(), tipo: 'sesion', lid: lid, creado: Date.now(), intentos: 0,
+            payload: { participante: nombre, fecha: fecha, notas: nota } });
+  S.sesion = { id: null, lid: lid, participante: nombre, fecha: fecha, notas: nota, local: true };
+  guardarSesionActiva();
+  mostrarSesionActiva();
+
+  await vaciarCola();
+  sincronizarSesionActiva();
+  if (S.sesion && S.sesion.lid === lid) {
+    toast(S.sesion.id != null
+      ? '✅ Sesión guardada en Supabase'
+      : '💾 Sesión guardada en este dispositivo — se enviará sola');
+  }
+}
+
+function mostrarSesionActiva() {
+  actualizarHdr();
+  document.getElementById('nueva-sesion-card').style.display='none';
+  document.getElementById('sesion-activa-card').style.display='block';
+  document.getElementById('sesion-info').textContent = `${S.sesion.participante}  ·  ${fFecha(S.sesion.fecha)}`;
+  document.getElementById('sesion-nota').textContent = S.sesion.notas || '';
+}
+
+function cerrarSesion() {
+  S.sesion=null; S.carta=null;
+  guardarSesionActiva();
+  actualizarHdr();
+  document.getElementById('sesion-activa-card').style.display='none';
+  document.getElementById('nueva-sesion-card').style.display='block';
+  toast('Sesión cerrada');
+}
+
+function actualizarHdr() {
+  const el = document.getElementById('hdr-ses');
+  el.innerHTML = S.sesion
+    ? `<strong>${esc(S.sesion.participante)}</strong><br>${fFecha(S.sesion.fecha)}`
+    : 'Sin sesión';
+}
+
+// La sesión activa sobrevive a una recarga de la página (hasta 24 h)
+function guardarSesionActiva() {
+  try {
+    if (S.sesion) localStorage.setItem(K_SES, JSON.stringify({ s: S.sesion, ts: Date.now() }));
+    else localStorage.removeItem(K_SES);
+  } catch (e) {}
+}
+function restaurarSesion() {
+  try {
+    const o = JSON.parse(localStorage.getItem(K_SES) || 'null');
+    if (o && o.s && Date.now() - o.ts < 24 * 3600 * 1000) {
+      S.sesion = o.s;
+      sincronizarSesionActiva();
+      mostrarSesionActiva();
+      toast('↩️ Sesión recuperada: ' + S.sesion.participante);
+    }
+  } catch (e) {}
+}
+// Si la sesión local ya se creó en Supabase, se guarda su id real
+function sincronizarSesionActiva() {
+  if (!S.sesion || !S.sesion.lid || S.sesion.id != null) return;
+  const real = leerCola().map[S.sesion.lid];
+  if (real != null) { S.sesion.id = real; S.sesion.local = false; guardarSesionActiva(); }
+}
+
+// ═══════════════════════════════════════════════════════
+// 🃏  BARAJA
+// ═══════════════════════════════════════════════════════
+function setSubmazo(key, el) {
+  S.submazo = key;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  resetCarta();
+}
+
+function resetCarta() {
+  S.carta=null;
+  document.getElementById('bara-img').style.display='none';
+  document.getElementById('bara-ph').style.display='flex';
+  document.getElementById('bara-ph').textContent='🃏';
+  document.getElementById('bara-info').textContent='Pulsa para sacar una carta aleatoria';
+  document.getElementById('btn-ver').disabled=true;
+  actualizarColocar();
+}
+
+function sacarCarta() {
+  const deck = SUBMAZOS[S.submazo].c;
+  const n = deck[Math.floor(Math.random()*deck.length)];
+  S.carta = n;
+
+  const img=document.getElementById('bara-img');
+  const ph=document.getElementById('bara-ph');
+  ph.textContent=n; ph.style.display='flex';
+  img.style.display='none';
+
+  img.src=imgUrl(n);
+  img.onload=()=>{ ph.style.display='none'; img.style.display='block'; };
+  img.onerror=()=>{ ph.style.display='flex'; img.style.display='none'; };
+
+  document.getElementById('bara-info').textContent=`Imagen ${n}  ·  ${SUBMAZOS[S.submazo].n}`;
+  document.getElementById('btn-ver').disabled=false;
+  actualizarColocar();
+}
+
+function actualizarColocar() {
+  const panel=document.getElementById('colocar-panel');
+  if(!S.dinamica || !S.carta){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  document.getElementById('din-activa-label').textContent=
+    S.dinamica.charAt(0).toUpperCase()+S.dinamica.slice(1);
+  const opts=document.getElementById('zonas-opts');
+  opts.innerHTML=(ZONAS[S.dinamica]||[]).map(z=>
+    `<button class="zona-opt" onclick="ponerEnZona('${z.id}')">${z.l}</button>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// 🔍  VER AMPLIADA
+// ═══════════════════════════════════════════════════════
+function verAmpliada(n) {
+  const num=n||S.carta; if(!num) return;
+  document.getElementById('ver-img').src=imgUrl(num);
+  document.getElementById('ver-lbl').textContent=`Imagen ${num}`;
+  document.getElementById('ver').classList.add('on');
+}
+function cerrarVer(){ document.getElementById('ver').classList.remove('on'); }
+
+// ═══════════════════════════════════════════════════════
+// 🎯  DINÁMICAS
+// ═══════════════════════════════════════════════════════
+function abrirDin(nombre) {
+  document.getElementById('din-menu').style.display='none';
+  document.querySelectorAll('.din-wrap').forEach(d=>d.style.display='none');
+  document.getElementById(`din-${nombre}`).style.display='block';
+  S.dinamica=nombre;
+  actualizarColocar();
+  document.getElementById('content').scrollTop=0;
+}
+
+function cerrarDin() {
+  document.querySelectorAll('.din-wrap').forEach(d=>d.style.display='none');
+  document.getElementById('din-menu').style.display='block';
+  S.dinamica=null;
+  actualizarColocar();
+}
+
+function ponerEnZona(zonaId) {
+  if(!S.carta){ toast('Primero saca una carta'); return; }
+  const n=S.carta;
+  const el=document.getElementById(zonaId); if(!el) return;
+  el.querySelector('.ze')?.remove();
+
+  el.appendChild(mkThumb(n,zonaId));
+  if(!S.zonas[zonaId]) S.zonas[zonaId]=[];
+  S.zonas[zonaId].push(n);
+  toast(`Carta ${n} → colocada`);
+  go('dinamicas', document.querySelectorAll('.nb')[2]);
+}
+
+function mkThumb(n, zonaId) {
+  const w=document.createElement('div');
+  w.className='thumb-w';
+
+  const img=document.createElement('img');
+  img.className='thumb'; img.src=imgUrl(n); img.alt=`Imagen ${n}`;
+  img.onclick=()=>verAmpliada(n);
+  img.onerror=()=>{
+    w.innerHTML='';
+    const d=document.createElement('div');
+    d.className='thumb-n'; d.textContent=n; d.onclick=()=>verAmpliada(n);
+    w.appendChild(d);
+    const rm2=mkRm(w,n,zonaId); w.appendChild(rm2);
+  };
+  w.appendChild(img);
+  w.appendChild(mkRm(w,n,zonaId));
+  return w;
+}
+
+function mkRm(w,n,zonaId) {
+  const rm=document.createElement('button');
+  rm.className='rm'; rm.textContent='✕';
+  rm.onclick=e=>{
+    e.stopPropagation(); w.remove();
+    if(S.zonas[zonaId]) S.zonas[zonaId]=S.zonas[zonaId].filter(x=>x!==n);
+  };
+  return rm;
+}
+
+// ═══════════════════════════════════════════════════════
+// 📮  COLA DE PENDIENTES — nada se pierde si Supabase no responde
+// ═══════════════════════════════════════════════════════
+// Se guarda en localStorage con claves "ijmt_..." (no empiezan por "ijm_",
+// para no mezclarse con los guardados locales de la versión anterior).
+const K_COLA = 'ijmt_cola_v2', K_LOCK = 'ijmt_lock_v2', K_SES = 'ijmt_sesion_v2';
+let MEM = null, GUARDA_OK = true, enviando = false, DESCARTAR = { id: null, ts: 0 };
+
+function leerCola() {
+  try {
+    const o = JSON.parse(localStorage.getItem(K_COLA) || 'null');
+    if (o) return { items: o.items || [], map: o.map || {} };
+  } catch (e) {}
+  return MEM || { items: [], map: {} };
+}
+function escribirCola(c) {
+  MEM = c;
+  try { localStorage.setItem(K_COLA, JSON.stringify(c)); GUARDA_OK = true; }
+  catch (e) { GUARDA_OK = false; }
+}
+function modCola(fn) {
+  const c = leerCola(); fn(c); escribirCola(c); pintarEstado(); return c;
+}
+function encolar(it) { modCola(c => { c.items.push(it); }); }
+function resumenCola() {
+  const c = leerCola();
+  const bl = c.items.filter(i => i.bloqueado);
+  return { total: c.items.length, bloqueados: bl.length, activos: c.items.length - bl.length,
+           primerError: bl[0] ? bl[0].error : '' };
+}
+
+function tomarLock() {
+  try {
+    const t = +localStorage.getItem(K_LOCK) || 0;
+    if (Date.now() - t < 45000) return false;
+    localStorage.setItem(K_LOCK, String(Date.now()));
+  } catch (e) {}
+  return true;
+}
+function renovarLock() { try { localStorage.setItem(K_LOCK, String(Date.now())); } catch (e) {} }
+function soltarLock()  { try { localStorage.removeItem(K_LOCK); } catch (e) {} }
+
+async function enviarItem(it) {
+  const p = it.payload;
+  if (it.tipo === 'sesion') {
+    if (it.ambig) {   // un envío anterior pudo llegar sin que lo supiéramos: comprobar antes de repetir
+      const ya = await sb(`sesiones?participante=eq.${enc(p.participante)}&fecha=eq.${enc(p.fecha)}&notas=eq.${enc(p.notas)}&order=created_at.desc&limit=1&select=id`);
+      if (ya && ya[0]) return { lid: it.lid, real: ya[0].id };
+    }
+    const res = await sb('sesiones', { method: 'POST', body: p });
+    if (!res || !res[0] || res[0].id == null) throw SbError('datos', 'Sin id', 0, 'Supabase no devolvió el id de la sesión');
+    return { lid: it.lid, real: res[0].id };
+  }
+  const body = Object.assign({}, p);
+  if (it.lsesion) {
+    const c = leerCola();
+    const real = c.map[it.lsesion];
+    if (real != null) body.sesion_id = real;
+    else if (c.items.some(x => x.tipo === 'sesion' && x.lid === it.lsesion)) return 'espera';
+  }
+  if (it.ambig) {
+    const ya = await sb(`dinamicas?participante=eq.${enc(p.participante)}&fecha=eq.${enc(p.fecha)}&dinamica=eq.${enc(p.dinamica)}&notas=eq.${enc(p.notas)}&limit=1&select=id`);
+    if (ya && ya[0]) return null;
+  }
+  await sb('dinamicas', { method: 'POST', body: body, prefer: 'return=minimal' });
+  return null;
+}
+
+async function vaciarCola(manual) {
+  if (enviando) return;
+  const r0 = resumenCola();
+  if (!r0.total || (!manual && r0.activos === 0)) return;
+  if (!tomarLock()) return;
+  enviando = true; pintarEstado();
+  let corte = false;
+  try {
+    // primero las sesiones, después las dinámicas
+    const ids = leerCola().items.slice()
+      .sort((a, b) => (a.tipo === 'sesion' ? 0 : 1) - (b.tipo === 'sesion' ? 0 : 1))
+      .map(i => i.id);
+    for (const id of ids) {
+      if (corte) break;
+      const it = leerCola().items.find(x => x.id === id);
+      if (!it || (it.bloqueado && !manual)) continue;
+      renovarLock();
+      try {
+        const res = await enviarItem(it);
+        if (res === 'espera') continue;
+        modCola(c => {
+          c.items = c.items.filter(x => x.id !== id);
+          if (res && res.lid) c.map[res.lid] = res.real;
+        });
+      } catch (e) {
+        if (esTransitorio(e)) {
+          corte = true;   // Supabase no responde: no seguir insistiendo con el resto
+          modCola(c => {
+            const x = c.items.find(y => y.id === id);
+            if (x) {
+              x.intentos = (x.intentos || 0) + 1;
+              if (e.kind === 'red' || e.kind === 'lento') x.ambig = true;
+              delete x.bloqueado; delete x.error;
+            }
+          });
+        } else {
+          modCola(c => {
+            const x = c.items.find(y => y.id === id);
+            if (x) { x.bloqueado = true; x.error = motivoCorto(e); }
+          });
+        }
+      }
+    }
+  } finally {
+    enviando = false; soltarLock(); sincronizarSesionActiva(); pintarEstado();
+  }
+}
+
+async function guardarDin(nombre) {
+  if(!S.sesion){ toast('Inicia una sesión primero'); return; }
+  const nota = document.getElementById(`nota-${nombre}`)?.value||'';
+  const payload = {
+    participante: S.sesion.participante,
+    fecha:        S.sesion.fecha,
+    dinamica:     nombre,
+    zonas:        JSON.parse(JSON.stringify(S.zonas)),   // copia: S.zonas sigue cambiando después
+    notas:        nota
+  };
+  const it = { id: uid(), tipo: 'dinamica', payload: payload, creado: Date.now(), intentos: 0 };
+  sincronizarSesionActiva();
+  if (S.sesion.id != null) payload.sesion_id = S.sesion.id;
+  else if (S.sesion.lid) it.lsesion = S.sesion.lid;
+  encolar(it);
+  await vaciarCola();
+  const sigue = leerCola().items.some(x => x.id === it.id);
+  toast(sigue ? '💾 Guardado en este dispositivo — se enviará solo' : '✅ Guardado en Supabase');
+}
+
+// ── Guardados locales de la versión anterior (claves ijm_<número>) ──
+function clavesAntiguas() {
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ijm_\d+$/.test(k)) out.push(k); } } catch (e) {}
+  return out;
+}
+function importarAntiguos() {
+  const nuevos = [], usadas = [];
+  clavesAntiguas().forEach(k => {
+    try {
+      const p = JSON.parse(localStorage.getItem(k));
+      if (p && p.dinamica) {
+        nuevos.push({ id: uid(), tipo: 'dinamica', creado: Date.now(), intentos: 0, ambig: true,
+          payload: { sesion_id: p.sesion_id == null ? null : p.sesion_id, participante: p.participante,
+                     fecha: p.fecha, dinamica: p.dinamica, zonas: p.zonas || {}, notas: p.notas || '' } });
+        usadas.push(k);
+      }
+    } catch (e) {}
+  });
+  if (!nuevos.length) { toast('No hay nada que importar'); return; }
+  modCola(c => { nuevos.forEach(n => c.items.push(n)); });
+  if (GUARDA_OK) usadas.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  toast(`Importados ${nuevos.length}: se comprobará que no estén ya en Supabase`);
+  vaciarCola(true);
+}
+
+// ── Descartar un pendiente (dos pulsaciones: en modo app no funciona confirm()) ──
+function descartar(id) {
+  if (DESCARTAR.id === id && Date.now() - DESCARTAR.ts < 4000) {
+    DESCARTAR = { id: null, ts: 0 };
+    modCola(c => { c.items = c.items.filter(x => x.id !== id); });
+    toast('Pendiente descartado');
+    return;
+  }
+  DESCARTAR = { id: id, ts: Date.now() };
+  toast('Pulsa otra vez para descartarlo');
+  pintarEstado();
+  setTimeout(pintarEstado, 4100);
+}
+
+// ── Indicador de estado ──
+function pintarEstado() {
+  const r = resumenCola();
+  let nivel, linea, detalle = '';
+  if (ESTADO.ok === false)       { nivel = 'fallo'; linea = 'Sin conexión con Supabase'; detalle = ESTADO.detalle; }
+  else if (r.bloqueados > 0)     { nivel = 'fallo'; linea = r.bloqueados + ' sin poder enviarse'; detalle = r.primerError; }
+  else if (r.total > 0)          { nivel = 'pend';  linea = enviando ? 'Enviando…' : r.total + (r.total > 1 ? ' pendientes' : ' pendiente') + ' de enviar'; }
+  else if (ESTADO.ok === true)   { nivel = 'ok';    linea = 'Conectado a Supabase · todo guardado'; }
+  else                           { nivel = 'wait';  linea = 'Comprobando conexión…'; }
+
+  const dot = document.getElementById('sync-dot');
+  if (dot) { dot.className = nivel; dot.title = linea; }
+
+  const bar = document.getElementById('sync-bar');
+  if (bar) {
+    if (nivel === 'fallo' || nivel === 'pend') {
+      const aviso = r.total
+        ? ` ${r.total} pendiente${r.total > 1 ? 's' : ''}: se enviarán solos al volver la conexión.`
+        : ' Lo que guardes se conservará en este dispositivo y se enviará solo.';
+      bar.textContent = nivel === 'fallo' ? '⚠️ ' + linea + '. ' + detalle + aviso : '⏳ ' + linea;
+      bar.className = 'on ' + nivel;
+    } else { bar.className = ''; bar.textContent = ''; }
+    const cont = document.getElementById('content');
+    if (cont) cont.style.top = bar.className ? `calc(var(--hh) + ${bar.offsetHeight}px)` : '';
+  }
+
+  const l1 = document.getElementById('estado-conexion');
+  if (l1) {
+    l1.textContent = (nivel === 'ok' ? '✅ ' : nivel === 'fallo' ? '⚠️ ' : nivel === 'pend' ? '⏳ ' : '') + linea;
+    l1.style.color = nivel === 'ok' ? 'var(--v)' : nivel === 'fallo' ? '#d33' : 'var(--g)';
+  }
+  const l2 = document.getElementById('estado-detalle');
+  if (l2) {
+    const hora = ESTADO.ts ? 'Última comprobación: ' + new Date(ESTADO.ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '. ' : '';
+    l2.textContent = (detalle ? detalle + ' ' : '') + hora + (GUARDA_OK ? '' : '⚠️ Este dispositivo no permite guardar datos: no cierres la página.');
+  }
+  const l3 = document.getElementById('estado-pend');
+  if (l3) {
+    const c = leerCola();
+    l3.innerHTML = c.items.map(it => {
+      const etiqueta = it.tipo === 'sesion' ? 'Sesión · ' + esc(it.payload.participante)
+                                            : esc(it.payload.dinamica) + ' · ' + esc(it.payload.participante);
+      const est = it.bloqueado ? '⚠️ ' + esc(it.error) : '⏳ esperando para enviarse';
+      const txt = (DESCARTAR.id === it.id && Date.now() - DESCARTAR.ts < 4000) ? '¿Seguro?' : 'Descartar';
+      return `<div class="pend-item"><div><strong>${etiqueta}</strong><br><span>${est}</span></div>` +
+             `<button class="btn btn-sm bo" onclick="descartar('${esc(it.id)}')">${txt}</button></div>`;
+    }).join('');
+  }
+  const l4 = document.getElementById('estado-antiguos');
+  if (l4) {
+    const n = clavesAntiguas().length;
+    l4.innerHTML = n
+      ? `<p style="font-size:12px;color:var(--g);margin-top:10px">Hay ${n} guardado${n > 1 ? 's' : ''} local${n > 1 ? 'es' : ''} de la versión anterior. ` +
+        `Importarlos los añade a la cola; solo se envían los que no estén ya en Supabase.</p>` +
+        `<button class="btn btn-sm bo" style="margin-top:6px" onclick="importarAntiguos()">Importar guardados antiguos</button>`
+      : '';
+  }
+}
+
+async function checkConexion() {
+  try { await sb('sesiones?limit=1&select=id'); } catch (e) { /* sb() ya registra el motivo */ }
+}
+async function reintentarAhora() {
+  toast('Reintentando…');
+  await checkConexion();
+  await vaciarCola(true);
+  const r = resumenCola();
+  toast(ESTADO.ok === false ? '⚠️ Sigue sin conexión con Supabase'
+        : r.total ? '⚠️ Quedan ' + r.total + ' sin enviar' : '✅ Todo enviado');
+}
+function verEstado() {
+  go('inicio', document.querySelectorAll('.nb')[0]);
+}
+
+// ═══════════════════════════════════════════════════════
+// 📋  HISTORIAL SESIONES
+// ═══════════════════════════════════════════════════════
+function htmlPendientes() {
+  const c = leerCola();
+  return c.items.map(it => `
+    <div class="ses-item">
+      <h3>${esc(it.payload.participante) || '—'}</h3>
+      <p>${fFecha(it.payload.fecha)}  ·  ${it.tipo === 'dinamica' ? esc(it.payload.dinamica) : 'sesión nueva'}</p>
+      <span class="badge">${it.bloqueado ? '⚠️ NO ENVIADO' : '⏳ PENDIENTE'}</span>
+    </div>`).join('');
+}
+
+async function cargarSesiones() {
+  const cont = document.getElementById('ses-list');
+  cont.innerHTML = '<div class="empty"><div class="ei">⏳</div>Cargando...</div>';
+  const pend = htmlPendientes();
+  try {
+    const rows = await sb('sesiones?order=created_at.desc&limit=50');
+    if (!rows || rows.length === 0) {
+      cont.innerHTML = pend || '<div class="empty"><div class="ei">📭</div>Sin sesiones registradas aún</div>';
+      return;
+    }
+    const dins = await sb('dinamicas?order=created_at.desc&limit=100').catch(() => []);
+    cont.innerHTML = pend + rows.map(s => {
+      const dinsS = (dins || []).filter(d => d.sesion_id === s.id);
+      return `
+        <div class="ses-item">
+          <h3>${esc(s.participante)}</h3>
+          <p>${fFecha(s.fecha)}${s.notas ? '  ·  ' + esc(s.notas.substring(0, 40)) : ''}${s.notas && s.notas.length > 40 ? '…' : ''}</p>
+          ${dinsS.map(d => `<span class="badge">${esc(d.dinamica)}</span>`).join(' ')}
+        </div>`;
+    }).join('');
+  } catch (e) {
+    const motivo = (ESTADO.ok === false && ESTADO.detalle) ? ESTADO.detalle : motivoCorto(e);
+    cont.innerHTML =
+      `<div class="empty" style="padding:20px"><div class="ei">📡</div>No se pudo cargar el historial.<br>` +
+      `<span style="font-size:12px">${esc(motivo)}</span></div>` + pend;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// 🛠️  UTILS
+// ═══════════════════════════════════════════════════════
+function fFecha(f){
+  if(!f) return '';
+  const [y,m,d]=f.split('-'); return `${d}/${m}/${y}`;
+}
+
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.style.display='block';
+  clearTimeout(_tt); _tt=setTimeout(()=>el.style.display='none',2600);
+}
+
+// ═══════════════════════════════════════════════════════
+// 🚀  INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('inp-fecha').valueAsDate=new Date();
+  if (MODO_PRUEBA) {
+    document.body.classList.add('prueba');
+    document.title = 'IJM Facilitador · PRUEBA';
+    const sp = document.querySelector('#hdr-logo span');
+    if (sp) sp.textContent = 'PRUEBA';
+  }
+  if('serviceWorker' in navigator)
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  restaurarSesion();
+  pintarEstado();
+  checkConexion().then(() => vaciarCola());
+
+  // Revisión periódica: reenvía pendientes y vuelve a comprobar la conexión
+  setInterval(() => {
+    const r = resumenCola();
+    if (r.activos > 0) vaciarCola();
+    else if (Date.now() - (ESTADO.ts || 0) > 60000) checkConexion();
+  }, 20000);
+  window.addEventListener('online',  () => { checkConexion().then(() => vaciarCola()); });
+  window.addEventListener('offline', () => {
+    ESTADO = { ok: false, kind: 'red', detalle: 'Este dispositivo no tiene internet.', ts: Date.now() };
+    pintarEstado();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkConexion().then(() => vaciarCola());
+  });
+});
+</script>
+</body>
+</html>
