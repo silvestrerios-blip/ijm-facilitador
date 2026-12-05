@@ -731,6 +731,7 @@ body{background:var(--mesa);color:#fff}
 #ribbon-prueba{display:none;position:fixed;top:0;left:0;z-index:1000;background:#E08A00;color:#fff;font-size:10px;font-weight:900;letter-spacing:1.5px;padding:2px 10px;border-bottom-right-radius:8px;pointer-events:none}
 body.prueba #ribbon-prueba{display:block}
 body.prueba #toolbar{border-bottom:3px solid #E08A00}
+@media print{#ribbon-prueba,#sync-bar{display:none!important}}
 #sync-dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex-shrink:0;background:#999;border:1.5px solid rgba(255,255,255,.6);cursor:pointer}
 #sync-dot.ok{background:#54C999}#sync-dot.pend{background:#FFD23F}#sync-dot.fallo{background:#E5484D}#sync-dot.wait{background:#999}
 #sync-bar{display:none;position:fixed;left:0;right:0;z-index:95;padding:7px 14px;font-size:12px;line-height:1.35;cursor:pointer;color:#5a4300;background:#FFF1C2;border-bottom:1px solid #f0d98a}
@@ -1068,7 +1069,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 02</div>
+<div id="ribbon-prueba">PRUEBA 03</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1709,9 +1710,23 @@ async function generarPDF(sesion, cartas, notas){
   const fechaLimpia = fFecha(sesion.fecha).replace(/\//g,'-');
   document.title = `IJM-${sesion.participante}-${fechaLimpia}`;
 
+  // Ajustar la mesa al ancho y alto de la hoja A4 horizontal (cartas fuera de la hoja se cortaban)
+  const _mesaEl=document.getElementById('mesa');
+  let _maxR=_mesaEl.offsetWidth,_maxB=0;
+  _mesaEl.querySelectorAll('.carta,.carta-nota,.carta-flecha-wrap').forEach(el=>{
+    _maxR=Math.max(_maxR,el.offsetLeft+el.offsetWidth+10);
+    _maxB=Math.max(_maxB,el.offsetTop+el.offsetHeight+10);
+  });
+  const _k=Math.min(1,_maxR>0?1040/_maxR:1,_maxB>0?640/_maxB:1);
+  const _zs=document.createElement('style');
+  _zs.id='print-zoom';
+  _zs.textContent='@media print{#mesa-wrap{zoom:'+_k.toFixed(3)+'}}';
+  document.head.appendChild(_zs);
+
   window.print();
 
   setTimeout(()=>{
+    const _z=document.getElementById('print-zoom');if(_z)_z.remove();
     document.title = titleOrig;
     hdr.remove();
     document.querySelectorAll('.btn-del').forEach(el=>{ el.style.display=el._prevDisplay||''; });
