@@ -748,6 +748,13 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 .pend-item span{font-size:11px;color:rgba(255,255,255,.55)}
 .pend-item button,#btn-reintentar{background:transparent;border:1px solid rgba(84,201,153,.5);color:var(--v);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 #btn-reintentar{margin-top:10px}
+#badge-sin-sesion{display:none!important}
+#btn-imprimir-sesion{width:100%;padding:8px;border-radius:7px;background:transparent;border:1.5px solid rgba(84,201,153,.45);color:var(--v);font-size:10px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s;margin-top:12px;text-transform:uppercase}
+#btn-imprimir-sesion:hover{background:rgba(84,201,153,.12)}
+#franja-descarga{position:absolute;left:0;top:0;bottom:0;width:calc(var(--cw,180px) + 28px);background:rgba(0,0,0,.2);border-right:1px dashed rgba(255,255,255,.18);pointer-events:none;z-index:1;display:none}
+#franja-descarga.on{display:block}
+#franja-descarga span{position:sticky;top:6px;display:block;text-align:center;font-size:8px;font-weight:800;letter-spacing:1.5px;color:rgba(255,255,255,.28);padding-top:2px}
+@media print{#franja-descarga{display:none!important}}
 </style>
 </head>
 <body>
@@ -845,9 +852,6 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     <button id="btn-stats" class="tb-btn" title="Estad&#237;sticas" onclick="abrirPanel('stats')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
     </button>
-    <button class="tb-btn" title="Sesiones" onclick="abrirPanel('sesion')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-    </button>
     
 
     <button id="btn-limpiar" onclick="pedirLimpiar()">&#128465; Limpiar</button>
@@ -879,8 +883,8 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       <input id="scale-slider" type="range" min="25" max="150" value="100" oninput="setScale(this.value)" style="width:70px;accent-color:var(--v);height:3px;cursor:pointer">
       <span id="scale-val" style="font-size:9px;font-weight:700;color:var(--v);min-width:26px">50%</span>
     </div>
-    <button id="btn-sesion-tb" class="col-btn" onclick="abrirPanel('sesion')" style="font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.4);color:rgba(255,255,255,.8)">&#9654; SESI&#211;N</button>
-    <button id="btn-cerrar-sesion-tb" class="col-btn" onclick="cerrarSesion()" style="display:none;font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(255,80,80,.35);color:rgba(255,100,100,.75)">&#9632; CERRAR</button>
+    <button id="btn-sesion-tb" class="col-btn" onclick="abrirPanel('sesion')" style="display:none;font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.4);color:rgba(255,255,255,.8)" title="Participante de la sesi&#243;n abierta"></button>
+    <button id="btn-menu-tb" class="col-btn" onclick="abrirPanel('sesion')" style="font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.55);color:var(--v)">&#9776; MEN&#218;</button>
   </div><!-- end toolbar-row2 -->
   <div id="toolbar-row3">
     <!-- chips grupos/subgrupos se renderizan aquí -->
@@ -896,6 +900,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 </div>
 
 <div id="mesa-wrap"><div id="mesa">
+  <div id="franja-descarga"><span>DESCARGA</span></div>
   <button id="btn-limpiar-despliegue" onclick="limpiarDespliegueSubgrupo()">&#10005; Limpiar despliegue</button>
   <button id="badge-sin-sesion" onclick="abrirPanel('sesion')">&#9888; Sin sesi&#243;n activa</button>
   <svg id="mantel-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -906,7 +911,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 </div></div>
 
 <div id="panel">
-  <div id="panel-hdr"><span id="panel-title">Sesiones</span><button id="panel-close" onclick="cerrarPanel()">&#10005;</button></div>
+  <div id="panel-hdr"><span id="panel-title">Men&#250;</span><button id="panel-close" onclick="cerrarPanel()">&#10005;</button></div>
   <div id="panel-tabs">
     <div class="ptab on" id="ptab-sesion" onclick="switchTab('sesion')">Sesi&#243;n</div>
     <div class="ptab" id="ptab-historial" onclick="switchTab('historial')">Historial</div>
@@ -926,6 +931,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
         <p id="info-participante">&#8212;</p>
         <small id="info-fecha">&#8212;</small>
         <small id="info-cartas" style="display:block;margin-top:4px;color:var(--v)">0 cartas en mesa</small>
+        <button id="btn-imprimir-sesion" onclick="imprimirDesdePanel()">&#128424; Imprimir mesa</button>
         <button id="btn-cerrar-sesion" onclick="cerrarSesion()">Cerrar y guardar sesi&#243;n</button>
       </div>
       <div id="estado-box">
@@ -996,6 +1002,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       <button onclick="const _m=document.getElementById('modal-cerrar');_m.classList.remove('on');_m.style.display='';" style="flex:1;padding:10px;border-radius:8px;border:none;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;font-family:'Outfit',sans-serif;background:rgba(255,255,255,.07);color:rgba(255,255,255,.45)">Cancelar</button>
       <button onclick="confirmarCerrarSesion()" style="flex:1;padding:10px;border-radius:8px;border:none;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;font-family:'Outfit',sans-serif;background:var(--v);color:#fff">Guardar y limpiar</button>
     </div>
+    <button onclick="imprimirAntesDeCerrar()" style="width:100%;margin-top:10px;padding:9px;border-radius:8px;border:1px solid rgba(84,201,153,.4);background:transparent;color:#54C999;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;font-family:'Outfit',sans-serif">&#128424; Imprimir antes de cerrar</button>
   </div>
 </div>
 <div id="modal-cantidad">
@@ -1074,7 +1081,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 05</div>
+<div id="ribbon-prueba">PRUEBA 06</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1497,6 +1504,8 @@ function iniciarSincro() {
   });
 }
 
+// La franja de descarga solo se ve cuando no hay mantel activo
+setInterval(()=>{const f=document.getElementById('franja-descarga');if(f)f.classList.toggle('on',!mantelActual&&!!sesionActual);},300);
 if(MODO_PRUEBA){document.body.classList.add('prueba');document.title='IJM Facilitador · PRUEBA';}
 
 
@@ -1550,14 +1559,11 @@ function cerrarSesion(){
 
 function actualizarBtnSesionToolbar(){
   const activa = !!sesionActual;
-  const btnCerrar = document.getElementById('btn-cerrar-sesion-tb');
   const btnSesion = document.getElementById('btn-sesion-tb');
-  const badge = document.getElementById('badge-sin-sesion');
-  if(btnCerrar) btnCerrar.style.display = activa ? 'flex' : 'none';
-  if(btnSesion) btnSesion.innerHTML = activa
-    ? `&#9654; ${sesionActual.participante||'SESI\u00d3N'}`
-    : '&#9654; SESI\u00d3N';
-  if(badge){ activa ? badge.classList.remove('on') : badge.classList.add('on'); }
+  if(btnSesion){
+    btnSesion.style.display = activa ? '' : 'none';
+    btnSesion.textContent = activa ? '\u{1F464} ' + (sesionActual.participante||'SESI\u00d3N') : '';
+  }
 }
 
 async function confirmarCerrarSesion(){
@@ -2051,7 +2057,7 @@ function cerrarPanel(){document.getElementById('panel').classList.remove('open')
 function switchTab(tab){
   panelTab=tab;
   ['sesion','historial','stats','ajustes'].forEach(t=>{document.getElementById(`tc-${t}`).style.display=t===tab?'block':'none';const el=document.getElementById(`ptab-${t}`);if(el)el.classList.toggle('on',t===tab);});
-  document.getElementById('panel-title').textContent=tab==='sesion'?'Sesi\u00f3n':tab==='historial'?'Historial':'Estad\u00edsticas';
+  document.getElementById('panel-title').textContent=tab==='sesion'?'Men\u00fa':tab==='historial'?'Historial':'Estad\u00edsticas';
   if(tab==='historial')cargarHistorial();if(tab==='stats')cargarStats();
 }
 
@@ -2753,6 +2759,10 @@ async function enviarResetPassword(){
   }
 }
 
+function imprimirAntesDeCerrar(){
+  const m=document.getElementById('modal-cerrar');m.classList.remove('on');m.style.display='';
+  imprimirDesdePanel();
+}
 function imprimirDesdePanel(){
   cerrarPanel();
   // Usar sesionActual si existe, o datos mínimos
