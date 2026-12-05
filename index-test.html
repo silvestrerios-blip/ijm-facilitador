@@ -436,6 +436,10 @@ body{background:var(--mesa);color:#fff}
 #modal-cancel:hover{background:rgba(255,255,255,.12)}
 #modal-confirm{background:#ff4455;color:#fff}
 #modal-confirm:hover{background:#ff2233}
+#modal-guardar{background:var(--v);color:#111}
+#modal-guardar:hover{background:var(--vd)}
+.modal-btns{flex-wrap:wrap}
+.modal-btns button{min-width:110px}
 #toast{position:fixed;bottom:calc(18px + var(--safe-b));left:50%;transform:translateX(-50%);background:rgba(20,20,20,.93);color:#fff;padding:8px 18px;border-radius:18px;font-size:12px;font-weight:600;z-index:700;display:none;white-space:nowrap;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.07)}
 #empty{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.2;transition:opacity .3s}
 #empty.hidden{opacity:0}
@@ -1062,14 +1066,15 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 <button id="btn-girar-todas" onclick="girarTodasFlip()">&#8635; Girar todas</button>
 <div id="modal"><div id="modal-box">
   <h3>&#9888;&#65039; Limpiar la mesa</h3>
-  <p>Se eliminar&#225;n todas las cartas.<br>Esta acci&#243;n no se puede deshacer.</p>
+  <p id="modal-limpiar-txt">Se eliminar&#225;n todas las cartas.<br>Esta acci&#243;n no se puede deshacer.</p>
   <div class="modal-btns">
     <button id="modal-cancel" onclick="cerrarModal()">Cancelar</button>
+    <button id="modal-guardar" onclick="guardarYLimpiar()" style="display:none">Guardar y limpiar</button>
     <button id="modal-confirm" onclick="limpiarMesa()">Eliminar todo</button>
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 03</div>
+<div id="ribbon-prueba">PRUEBA 05</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -2013,11 +2018,32 @@ function cerrarVer(){
 }
 function sel(el){if(cartaSeleccionada)cartaSeleccionada.classList.remove('selected');cartaSeleccionada=el;el.classList.add('selected');}
 function elimCarta(el){el.style.transition='opacity .18s,transform .18s';el.style.opacity='0';el.style.transform='scale(.8)';setTimeout(()=>{el.remove();cartasMesa=cartasMesa.filter(c=>c!==el);if(cartaSeleccionada===el)cartaSeleccionada=null;actualizarContador();actualizarInfoSesion();if(cartasMesa.length===0)document.getElementById('empty').classList.remove('hidden');},180);}
-function pedirLimpiar(){if(cartasMesa.length===0){toast('La mesa ya est\u00e1 vac\u00eda');return;}document.getElementById('modal').classList.add('on');}
+function pedirLimpiar(){
+  if(cartasMesa.length===0){toast('La mesa ya est\u00e1 vac\u00eda');return;}
+  const hay=!!sesionActual;
+  document.getElementById('modal-guardar').style.display=hay?'':'none';
+  document.getElementById('modal-limpiar-txt').innerHTML=hay
+    ? 'Hay una sesi\u00f3n abierta con cartas en la mesa.<br><b>\u00bfQuieres guardarla antes de limpiar?</b><br>\u00abEliminar todo\u00bb borra las cartas sin guardarlas y no se puede deshacer.'
+    : 'Se eliminar\u00e1n todas las cartas.<br>Esta acci\u00f3n no se puede deshacer.';
+  document.getElementById('modal').classList.add('on');
+}
+async function guardarYLimpiar(){
+  cerrarModal();
+  await confirmarCerrarSesion();   // guarda la sesi\u00f3n, limpia la mesa y cierra la sesi\u00f3n
+  if(!sesionActual) abrirSesionInicial();
+}
 function cerrarModal(){document.getElementById('modal').classList.remove('on');}
 function limpiarMesa(){
   zoomTipMostrado = false;
-  window._escalaAntesMantel = undefined;cartasMesa.forEach(c=>c.remove());cartasMesa=[];cartaSeleccionada=null;cartasFlip=[];cerrarModal();actualizarContador();actualizarInfoSesion();document.getElementById('empty').classList.remove('hidden');setMantel(null);document.getElementById('btn-girar-todas').classList.remove('visible');document.getElementById('proposito-headers').classList.remove('visible');document.querySelectorAll('.pdf-overlay').forEach(d=>{if(d.parentNode)d.parentNode.removeChild(d);});toast('Mesa limpiada');}
+  window._escalaAntesMantel = undefined;cartasMesa.forEach(c=>c.remove());cartasMesa=[];cartaSeleccionada=null;cartasFlip=[];cerrarModal();actualizarContador();actualizarInfoSesion();document.getElementById('empty').classList.remove('hidden');setMantel(null);document.getElementById('btn-girar-todas').classList.remove('visible');document.getElementById('proposito-headers').classList.remove('visible');document.querySelectorAll('.pdf-overlay').forEach(d=>{if(d.parentNode)d.parentNode.removeChild(d);});
+  // Tras limpiar, la sesión termina y hay que abrir otra para seguir
+  sesionActual=null;
+  document.getElementById('sesion-form').style.display='block';
+  document.getElementById('sesion-activa-info').style.display='none';
+  const _ip=document.getElementById('inp-participante');if(_ip)_ip.value='';
+  actualizarBtnSesionToolbar();
+  abrirSesionInicial();
+  toast('Mesa limpiada. Abre otra sesi\u00f3n para continuar',3500);}
 
 // ── PANEL ──
 function abrirPanel(tab){const p=document.getElementById('panel');if(p.classList.contains('open')&&panelTab===tab){cerrarPanel();return;}p.classList.add('open');switchTab(tab);}
