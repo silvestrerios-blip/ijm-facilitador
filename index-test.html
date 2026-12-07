@@ -1137,7 +1137,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 12</div>
+<div id="ribbon-prueba">PRUEBA 13</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1700,7 +1700,7 @@ async function confirmarCerrarSesion(){
   const itCierre = {
     id: uid(), tipo: 'cierre', userId: usuario.id, creado: Date.now(), intentos: 0,
     titulo: sesionActual.participante, sesId: sesionActual.id||null,
-    post: { participante: sesionActual.participante, fecha: sesionActual.fecha, hora: sesionActual.hora||null,
+    post: { participante: sesionActual.participante, fecha: sesionActual.fecha,
             facilitador_id: usuario.id, facilitador_nombre: usuario.nombre,
             n_cartas: cartasData.length, mantel: mantelGuardar, escala_zoom: escala },
     patch: { n_cartas: cartasData.length, mantel: mantelGuardar, escala_zoom: escala },
@@ -2317,9 +2317,11 @@ async function cargarStats(){
 const DASH={rows:[],cartas:[],elem:[],orden:{k:'ses',d:-1},calc:null};
 const DIAS_SEM=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 function dashFecha(r){
-  const f=r.fecha||(r.created_at||'').slice(0,10);if(!f)return null;
-  const h=(r.hora&&/^\d{1,2}:\d{2}/.test(r.hora))?r.hora.slice(0,5).padStart(5,'0'):((r.created_at||'').slice(11,16)||'12:00');
-  const d=new Date(f+'T'+h+':00');return isNaN(d)?null:d;
+  // La tabla «sesiones» no tiene columna de hora: el día es el de la sesión y la hora la del registro (created_at, hora local).
+  const c=r.created_at?new Date(r.created_at):null;const cOk=c&&!isNaN(c);
+  const f=r.fecha||(cOk?c.toISOString().slice(0,10):'');if(!f)return null;
+  const hh=cOk?String(c.getHours()).padStart(2,'0'):'12',mm=cOk?String(c.getMinutes()).padStart(2,'0'):'00';
+  const d=new Date(f+'T'+hh+':'+mm+':00');return isNaN(d)?null:d;
 }
 async function dashPorTandas(tabla,campos,ids){
   const out=[];
@@ -2336,7 +2338,7 @@ async function abrirDash(){
   ov.classList.add('open');cerrarPanel();
   body.innerHTML='<div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div>';
   try{
-    const rows=await sbAuth('sesiones?select=id,fecha,hora,facilitador_nombre,n_cartas,mantel,created_at&or=(n_cartas.gt.0,n_cartas.is.null)&order=created_at.desc&limit=1000')||[];
+    const rows=await sbAuth('sesiones?select=id,fecha,facilitador_nombre,n_cartas,mantel,created_at&or=(n_cartas.gt.0,n_cartas.is.null)&order=created_at.desc&limit=1000')||[];
     const ids=rows.map(r=>r.id).filter(x=>x!=null);
     DASH.avisos=[];
     let cartas=[],elem=[];
