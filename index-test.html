@@ -873,24 +873,12 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     <button class="col-btn" onclick="toggleMantelMenu(event)" id="btn-mantel" style="font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">DIN&#193;MICAS</button>
     <span class="tool-sep"></span>
     <div id="tools-anot" style="display:flex;gap:4px;align-items:center">
-    <div class="chip chip-tool" onclick="crearNota()" title="Nota libre">
+    <div class="chip chip-tool" onclick="toggleFlechaMenu(event)" title="Anotar">
       <svg style="width:22px;height:18px;vertical-align:middle;flex-shrink:0" viewBox="0 0 22 18">
         <rect x="0" y="1" width="22" height="16" rx="3" fill="rgba(84,201,153,0.15)" stroke="#54C999" stroke-width="1.3"/>
         <text x="11" y="14" font-family="sans-serif" font-size="13" font-weight="900" fill="#54C999" text-anchor="middle">T</text>
       </svg>
-    </div>
-    <div class="chip chip-tool" onclick="toggleFlechaMenu(event)" title="Añadir flecha">
-      <svg style="width:20px;height:14px;vertical-align:middle;flex-shrink:0" viewBox="0 0 20 14" fill="none">
-        <path d="M1 7 L19 7" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M14 3 L19 7 L14 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M6 3 L1 7 L6 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <div class="chip chip-tool" onclick="crearLineaFlecha()" title="Línea con flecha">
-      <svg style="width:22px;height:14px;flex-shrink:0" viewBox="0 0 22 14" fill="none">
-        <line x1="1" y1="7" x2="18" y2="7" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
-        <polygon points="18,3 22,7 18,11" fill="#54C999"/>
-      </svg>
+      <svg style="width:14px;height:12px;vertical-align:middle;flex-shrink:0;margin-left:3px" viewBox="0 0 20 14" fill="none"><path d="M1 7 L19 7" stroke="#54C999" stroke-width="2" stroke-linecap="round"/><path d="M14 3 L19 7 L14 11" stroke="#54C999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     </div>
     <div style="flex:1"></div>
@@ -983,10 +971,12 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 
 <div id="mantel-menu" style="display:none"></div>
 <div id="flecha-menu">
+  <button class="fm-btn" onclick="document.getElementById('flecha-menu').classList.remove('on');crearNota()">&#9998; Nota</button>
   <button class="fm-btn" onclick="crearFlecha('der')">&#8594; Derecha</button>
   <button class="fm-btn" onclick="crearFlecha('izq')">&#8592; Izquierda</button>
   <button class="fm-btn" onclick="crearFlecha('arr')">&#8593; Arriba</button>
   <button class="fm-btn" onclick="crearFlecha('aba')">&#8595; Abajo</button>
+  <button class="fm-btn" onclick="document.getElementById('flecha-menu').classList.remove('on');crearLineaFlecha()">&#8212;&#9654; Línea con flecha</button>
 </div>
 <div id="grupos-menu">
   <div class="gm-title">Grupos temáticos</div>
@@ -1103,7 +1093,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 07</div>
+<div id="ribbon-prueba">PRUEBA 08</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -2557,7 +2547,9 @@ function toggleFlechaMenu(e){
   const m=document.getElementById('flecha-menu');
   const btn=e.currentTarget.getBoundingClientRect();
   if(m.classList.contains('on')){m.classList.remove('on');return;}
-  m.style.left=(btn.left-10)+'px';
+  m.style.left=Math.max(4,btn.left-4)+'px';
+  m.style.bottom='auto';
+  m.style.top=(btn.bottom+6)+'px';
   m.classList.add('on');
 }
 
@@ -2639,7 +2631,7 @@ function crearFlecha(dir){
 
 // Close flecha menu on outside click
 document.addEventListener('click',e=>{
-  if(!e.target.closest('#flecha-menu')&&!e.target.closest('[title="Añadir flecha"]')){
+  if(!e.target.closest('#flecha-menu')&&!e.target.closest('[title="Anotar"]')){
     document.getElementById('flecha-menu')?.classList.remove('on');
   }
 });
