@@ -1093,7 +1093,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 09</div>
+<div id="ribbon-prueba">PRUEBA 10</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1757,20 +1757,26 @@ async function generarPDF(sesion, cartas, notas){
 
   // Orientación y zoom automáticos según la forma del contenido colocado
   const _mesaEl=document.getElementById('mesa');
-  let _maxR=0,_maxB=0;
+  let _maxR=0,_maxB=0,_minL=1e9,_minT=1e9;
   _mesaEl.querySelectorAll('.carta,.carta-nota,.carta-flecha-wrap,.linea-wrap .linea-handle').forEach(el=>{
     _maxR=Math.max(_maxR,el.offsetLeft+el.offsetWidth+10);
     _maxB=Math.max(_maxB,el.offsetTop+el.offsetHeight+10);
+    _minL=Math.min(_minL,el.offsetLeft);_minT=Math.min(_minT,el.offsetTop);
   });
   if(_maxR<=0)_maxR=_mesaEl.offsetWidth; if(_maxB<=0)_maxB=1;
-  const _kH=Math.min(1,1040/_maxR,640/_maxB);     // A4 horizontal
-  const _kV=Math.min(1,700/_maxR,960/_maxB);      // A4 vertical
+  // Recorte: imprimir desde la primera carta (con un margen de 12 px). Con mantel no se recorta.
+  let _offL=0,_offT=0;
+  if(!mantelActual&&_minL<1e9){_offL=Math.max(0,Math.floor(_minL-12));_offT=Math.max(0,Math.floor(_minT-12));}
+  const _w=_maxR-_offL,_h=_maxB-_offT;
+  const _kH=Math.min(1.5,1040/_w,640/_h);     // A4 horizontal
+  const _kV=Math.min(1.5,700/_w,960/_h);      // A4 vertical
   const _vertical=_kV>_kH*1.1;                    // vertical solo si gana claramente
   const _k=_vertical?_kV:_kH;
   document.querySelectorAll('#print-zoom').forEach(e=>e.remove());
   const _zs=document.createElement('style');
   _zs.id='print-zoom';
-  _zs.textContent='@page{size:A4 '+(_vertical?'portrait':'landscape')+';margin:10mm}@media print{#mesa-wrap{zoom:'+_k.toFixed(3)+'}}';
+  _zs.textContent='@page{size:A4 '+(_vertical?'portrait':'landscape')+';margin:10mm}@media print{#mesa-wrap{zoom:'+_k.toFixed(3)+';display:flow-root!important}'+
+    ((_offL||_offT)?'#mesa-wrap{overflow:hidden!important}#mesa{width:'+_maxR+'px!important;height:'+_maxB+'px!important;margin-left:-'+_offL+'px!important;margin-top:-'+_offT+'px!important}':'')+'}';
   document.head.appendChild(_zs);
 
   window.print();
