@@ -769,6 +769,36 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #util-box input{width:100%;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:12px;font-family:'Outfit',sans-serif}
 #util-box input::placeholder{color:rgba(255,255,255,.3)}
 #util-box small{display:block;min-height:14px;margin-top:5px;font-size:10px;color:#ff9b9b}
+
+/* ── PRUEBA 11: panel de uso por facilitador (solo administrador) ── */
+#dash-uso{position:fixed;left:0;right:0;bottom:0;top:var(--tb);z-index:170;background:#161616;display:none;flex-direction:column;font-family:'Outfit',sans-serif;color:#fff}
+#dash-uso.open{display:flex}
+#dash-hdr{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+#dash-hdr h2{font-size:13px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--v);margin:0;flex:1;min-width:200px}
+#dash-hdr select,#dash-hdr button{padding:6px 12px;border-radius:7px;border:1px solid rgba(84,201,153,.4);background:rgba(255,255,255,.06);color:#fff;font-size:11px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer}
+#dash-hdr button:hover{background:rgba(84,201,153,.2)}
+#dash-body{flex:1;overflow:auto;padding:16px 18px 40px}
+.dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.dash-sec{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px;margin-bottom:14px}
+.dash-sec h3{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.45);margin:0 0 10px}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+#dash-tabla{width:100%;border-collapse:collapse;font-size:11px}
+#dash-tabla th{position:sticky;top:0;background:#1d1d1d;text-align:left;padding:7px 8px;font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.5);cursor:pointer;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.12)}
+#dash-tabla th:hover{color:var(--v)}
+#dash-tabla td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+#dash-tabla td.n,#dash-tabla th.n{text-align:right}
+.sem{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px}
+.sem.v{background:#54C999}.sem.a{background:#ffb347}.sem.r{background:#ff5a5a}.sem.g{background:#777}
+.dbar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:10px}
+.dbar .l{width:84px;color:rgba(255,255,255,.6);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar .b{flex:1;height:12px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.dbar .b i{display:block;height:100%;background:var(--v);border-radius:3px}
+.dbar .v{width:34px;text-align:right;font-weight:800;color:var(--v)}
+.dmes{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.dmes div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:9px;color:rgba(255,255,255,.55)}
+.dmes i{display:block;width:100%;background:var(--v);border-radius:3px 3px 0 0;min-height:1px}
+.dmes b{font-size:9px;color:#fff;margin-bottom:2px}
+.dash-nota{font-size:10px;color:rgba(255,255,255,.4);margin-top:8px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1093,7 +1123,21 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 10</div>
+<div id="dash-uso">
+  <div id="dash-hdr">
+    <h2>&#128202; Uso por facilitador</h2>
+    <select id="dash-periodo" onchange="dashPintar()">
+      <option value="30">Últimos 30 días</option>
+      <option value="90" selected>Últimos 90 días</option>
+      <option value="365">Últimos 12 meses</option>
+      <option value="0">Todo el histórico</option>
+    </select>
+    <button onclick="dashExportar()">&#11015; Exportar a Excel</button>
+    <button onclick="cerrarDash()">&#10005; Cerrar</button>
+  </div>
+  <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
+</div>
+<div id="ribbon-prueba">PRUEBA 11</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -2252,7 +2296,8 @@ async function cargarStats(){
         +Object.entries(pf).sort((a,b)=>b[1].ses-a[1].ses).map(([n,v])=>'<div class="stat-row"><span class="sr-name">'+n+'</span><span class="sr-val">'+v.ses+' ses · '+v.pts.size+' part.</span></div>').join('')
         +'</div>';
     };
-    el.innerHTML='<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">'
+    el.innerHTML='<button class="col-btn" onclick="abrirDash()" style="width:100%;margin-bottom:12px;padding:9px;font-size:11px;font-weight:800;border-color:rgba(84,201,153,.55);color:var(--v)">&#128202; Panel de uso por facilitador</button>'
+      +'<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">'
       +'<select id="sf" style="flex:1;min-width:120px;padding:5px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:10px;font-family:Outfit,sans-serif">'
       +'<option value="">Todos los facilitadores</option>'
       +facs.map(f=>'<option>'+f+'</option>').join('')+'</select>'
@@ -2263,6 +2308,134 @@ async function cargarStats(){
     const upd=()=>render(sf.value,sp.value);
     sf.addEventListener('change',upd);sp.addEventListener('input',upd);upd();
   }catch(e){el.innerHTML='<div class="empty-p"><div class="ei">&#128225;</div>No se pudo cargar<br><small>'+esc((ESTADO.ok===false&&ESTADO.detalle)||motivoCorto(e))+'</small></div>';}
+}
+
+
+// ═══════════════════════════════════════════
+// 📊 PANEL DE USO POR FACILITADOR (PRUEBA 11, solo administrador)
+// ═══════════════════════════════════════════
+const DASH={rows:[],cartas:[],elem:[],orden:{k:'ses',d:-1},calc:null};
+const DIAS_SEM=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+function dashFecha(r){
+  const f=r.fecha||(r.created_at||'').slice(0,10);if(!f)return null;
+  const h=(r.hora&&/^\d{1,2}:\d{2}/.test(r.hora))?r.hora.slice(0,5).padStart(5,'0'):((r.created_at||'').slice(11,16)||'12:00');
+  const d=new Date(f+'T'+h+':00');return isNaN(d)?null:d;
+}
+async function dashPorTandas(tabla,campos,ids){
+  const out=[];
+  for(let i=0;i<ids.length;i+=30){
+    const tanda=ids.slice(i,i+30);
+    const r=await sbAuth(`${tabla}?select=${campos}&sesion_id=in.(${tanda.join(',')})&limit=5000`)||[];
+    out.push(...r);
+  }
+  return out;
+}
+async function abrirDash(){
+  if(!usuario||!usuario.esAdmin)return;
+  const ov=document.getElementById('dash-uso'),body=document.getElementById('dash-body');
+  ov.classList.add('open');cerrarPanel();
+  body.innerHTML='<div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div>';
+  try{
+    const rows=await sbAuth('sesiones?select=id,fecha,hora,facilitador_nombre,n_cartas,mantel,created_at&or=(n_cartas.gt.0,n_cartas.is.null)&order=created_at.desc&limit=1000')||[];
+    const ids=rows.map(r=>r.id).filter(x=>x!=null);
+    const [cartas,elem]=await Promise.all([dashPorTandas('cartas_sesion','sesion_id,mazo,numero',ids),dashPorTandas('elementos_sesion','sesion_id,tipo',ids)]);
+    DASH.rows=rows;DASH.cartas=cartas;DASH.elem=elem;
+    dashPintar();
+  }catch(e){body.innerHTML='<div class="empty-p"><div class="ei">&#128225;</div>No se pudo cargar<br><small>'+esc((ESTADO.ok===false&&ESTADO.detalle)||motivoCorto(e))+'</small></div>';}
+}
+function cerrarDash(){document.getElementById('dash-uso').classList.remove('open');}
+function dashCalcular(){
+  const dias=parseInt(document.getElementById('dash-periodo').value)||0;
+  const ahora=Date.now(),corte=dias?ahora-dias*864e5:0;
+  const todas=DASH.rows.map(r=>({r,d:dashFecha(r),f:r.facilitador_nombre||'—'})).filter(x=>x.d);
+  const enPer=todas.filter(x=>x.d.getTime()>=corte);
+  const idsPer=new Set(enPer.map(x=>x.r.id));
+  const facDe={};todas.forEach(x=>{facDe[x.r.id]=x.f;});
+  const conNota=new Set(),conFlecha=new Set();
+  DASH.elem.forEach(e=>{if(!idsPer.has(e.sesion_id))return;if(e.tipo==='nota')conNota.add(e.sesion_id);else if(e.tipo==='flecha')conFlecha.add(e.sesion_id);});
+  const cartasPer=DASH.cartas.filter(c=>idsPer.has(c.sesion_id));
+  const porFac={};
+  todas.forEach(x=>{
+    const o=porFac[x.f]||(porFac[x.f]={nombre:x.f,ses:0,cartas:0,ultima:null,nota:0,flecha:0,mantel:0,mazos:{}});
+    if(!o.ultima||x.d>o.ultima)o.ultima=x.d;
+  });
+  enPer.forEach(x=>{
+    const o=porFac[x.f];o.ses++;o.cartas+=(x.r.n_cartas||0);
+    if(conNota.has(x.r.id))o.nota++;if(conFlecha.has(x.r.id))o.flecha++;if(x.r.mantel)o.mantel++;
+  });
+  cartasPer.forEach(c=>{const f=facDe[c.sesion_id];if(!f)return;const m=(c.mazo||'?');porFac[f].mazos[m]=(porFac[f].mazos[m]||0)+1;});
+  const filas=Object.values(porFac).map(o=>{
+    const dsin=o.ultima?Math.floor((ahora-o.ultima.getTime())/864e5):null;
+    const mz=Object.entries(o.mazos).sort((a,b)=>b[1]-a[1])[0];
+    return {nombre:o.nombre,ses:o.ses,ultima:o.ultima,dsin,media:o.ses?o.cartas/o.ses:0,
+      mazo:mz?dashMazo(mz[0]):'—',nota:o.ses?Math.round(100*o.nota/o.ses):0,flecha:o.ses?Math.round(100*o.flecha/o.ses):0,mantel:o.ses?Math.round(100*o.mantel/o.ses):0,
+      estado:dsin==null?'g':dsin<=30?'v':dsin<=60?'a':'r'};
+  });
+  // por mes (últimos 12 meses naturales)
+  const meses=[];const hoy=new Date();
+  for(let i=11;i>=0;i--){const d=new Date(hoy.getFullYear(),hoy.getMonth()-i,1);meses.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),n:0,l:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]});}
+  todas.forEach(x=>{const k=x.d.getFullYear()+'-'+String(x.d.getMonth()+1).padStart(2,'0');const m=meses.find(m=>m.k===k);if(m)m.n++;});
+  const diaSem=[0,0,0,0,0,0,0],franja={'Mañana (6–14 h)':0,'Tarde (14–21 h)':0,'Noche (21–6 h)':0};
+  enPer.forEach(x=>{diaSem[(x.d.getDay()+6)%7]++;const h=x.d.getHours();franja[h>=6&&h<14?'Mañana (6–14 h)':h>=14&&h<21?'Tarde (14–21 h)':'Noche (21–6 h)']++;});
+  const mazosG={},cartasRep={};
+  cartasPer.forEach(c=>{const m=dashMazo(c.mazo||'?');mazosG[m]=(mazosG[m]||0)+1;const k=m+' · '+c.numero;cartasRep[k]=(cartasRep[k]||0)+1;});
+  const totSes=enPer.length,totCartas=enPer.reduce((a,x)=>a+(x.r.n_cartas||0),0);
+  return {dias,filas,meses,diaSem,franja,mazosG,cartasRep,totSes,media:totSes?totCartas/totSes:0,
+    activos:filas.filter(f=>f.ses>0).length,total:filas.length,pNota:totSes?Math.round(100*conNota.size/totSes):0,pFlecha:totSes?Math.round(100*conFlecha.size/totSes):0,
+    pMantel:totSes?Math.round(100*enPer.filter(x=>x.r.mantel).length/totSes):0};
+}
+function dashMazo(k){return k==='general'?'IJM':String(k).toUpperCase();}
+function dashBarras(obj,max,top){
+  const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,top||99);const m=Math.max(1,...e.map(x=>x[1]));
+  if(!e.length)return '<div class="dash-nota">Sin datos en este periodo.</div>';
+  return e.map(([k,v])=>'<div class="dbar"><span class="l" title="'+esc(k)+'">'+esc(k)+'</span><span class="b"><i style="width:'+Math.round(100*v/m)+'%"></i></span><span class="v">'+v+'</span></div>').join('');
+}
+function dashPintar(){
+  const body=document.getElementById('dash-body');
+  const c=DASH.calc=dashCalcular();
+  const o=DASH.orden;
+  const cols={nombre:'s',ses:'n',ultima:'f',dsin:'n',media:'n',mazo:'s',nota:'n',flecha:'n',mantel:'n',estado:'s'};
+  const filas=c.filas.slice().sort((a,b)=>{
+    let x=a[o.k],y=b[o.k];
+    if(o.k==='ultima'){x=x?x.getTime():0;y=y?y.getTime():0;}
+    if(o.k==='dsin'){x=x==null?1e9:x;y=y==null?1e9:y;}
+    if(typeof x==='string')return o.d*x.localeCompare(y,'es');
+    return o.d*((x||0)-(y||0));
+  });
+  const cab=[['nombre','Facilitador'],['ses','Sesiones'],['ultima','Última vez'],['dsin','Días sin usar'],['media','Cartas/sesión'],['mazo','Mazo favorito'],['nota','% con notas'],['flecha','% con flechas'],['mantel','% con mantel'],['estado','Estado']];
+  const fmt=d=>d?d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+  const etq={v:'Activo',a:'Bajando',r:'Inactivo',g:'Sin datos'};
+  const tabla='<table id="dash-tabla"><thead><tr>'+cab.map(([k,t])=>'<th class="'+(cols[k]==='n'?'n':'')+'" onclick="dashOrdenar(\''+k+'\')">'+t+(o.k===k?(o.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'
+    +filas.map(f=>'<tr><td><b>'+esc(f.nombre)+'</b></td><td class="n">'+f.ses+'</td><td>'+fmt(f.ultima)+'</td><td class="n">'+(f.dsin==null?'—':f.dsin)+'</td><td class="n">'+f.media.toFixed(1)+'</td><td>'+esc(f.mazo)+'</td><td class="n">'+f.nota+' %</td><td class="n">'+f.flecha+' %</td><td class="n">'+f.mantel+' %</td><td><span class="sem '+f.estado+'"></span>'+etq[f.estado]+'</td></tr>').join('')
+    +'</tbody></table>';
+  const maxMes=Math.max(1,...c.meses.map(m=>m.n));
+  const graf='<div class="dmes">'+c.meses.map(m=>'<div><b>'+(m.n||'')+'</b><i style="height:'+Math.round(100*m.n/maxMes)+'%"></i><span>'+m.l+'</span></div>').join('')+'</div>';
+  const ds={};DIAS_SEM.forEach((d,i)=>ds[d]=c.diaSem[i]);
+  const kp=(n,l)=>'<div class="sg-card"><div class="sg-n">'+n+'</div><div class="sg-l">'+l+'</div></div>';
+  body.innerHTML=
+    '<div class="dash-kpis">'+kp(c.totSes,'Sesiones')+kp(c.activos+' / '+c.total,'Facilitadores activos')+kp(c.media.toFixed(1),'Cartas/sesión')+kp(c.pNota+' %','Sesiones con notas')+kp(c.pFlecha+' %','Con flechas')+kp(c.pMantel+' %','Con mantel')+'</div>'
+    +'<div class="dash-sec"><h3>Facilitadores (pulsa una columna para ordenar)</h3><div style="overflow:auto">'+tabla+'</div>'
+    +'<div class="dash-nota"><span class="sem v"></span>Activo: usó el programa en los últimos 30 días · <span class="sem a"></span>Bajando: entre 31 y 60 días · <span class="sem r"></span>Inactivo: más de 60 días. El estado usa siempre la última sesión, sea cual sea el periodo elegido. No se muestran nombres de participantes.</div></div>'
+    +'<div class="dash-sec"><h3>Sesiones por mes (últimos 12 meses, todos los facilitadores)</h3>'+graf+'</div>'
+    +'<div class="dash-grid">'
+    +'<div class="dash-sec"><h3>Mazos más usados</h3>'+dashBarras(c.mazosG,0,8)+'</div>'
+    +'<div class="dash-sec"><h3>Cartas más repetidas</h3>'+dashBarras(c.cartasRep,0,10)+'</div>'
+    +'<div class="dash-sec"><h3>Día de la semana</h3>'+dashBarras(ds,0)+'</div>'
+    +'<div class="dash-sec"><h3>Hora de inicio</h3>'+dashBarras(c.franja,0)+'</div>'
+    +'</div>';
+}
+function dashOrdenar(k){const o=DASH.orden;if(o.k===k)o.d=-o.d;else{o.k=k;o.d=(k==='nombre'||k==='mazo')?1:-1;}dashPintar();}
+function dashExportar(){
+  const c=DASH.calc||dashCalcular();
+  const fmt=d=>d?d.toISOString().slice(0,10):'';
+  const cab=['Facilitador','Sesiones','Última vez','Días sin usar','Cartas/sesión','Mazo favorito','% con notas','% con flechas','% con mantel','Estado'];
+  const etq={v:'Activo',a:'Bajando',r:'Inactivo',g:'Sin datos'};
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lin=[cab.map(q).join(';')].concat(c.filas.map(f=>[f.nombre,f.ses,fmt(f.ultima),f.dsin==null?'':f.dsin,f.media.toFixed(1).replace('.',','),f.mazo,f.nota,f.flecha,f.mantel,etq[f.estado]].map(q).join(';')));
+  const blob=new Blob(['﻿'+lin.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='IJM-uso-facilitadores-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
 
 // ═══════════════════════════════════════════
