@@ -1137,7 +1137,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 11</div>
+<div id="ribbon-prueba">PRUEBA 12</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -2338,7 +2338,10 @@ async function abrirDash(){
   try{
     const rows=await sbAuth('sesiones?select=id,fecha,hora,facilitador_nombre,n_cartas,mantel,created_at&or=(n_cartas.gt.0,n_cartas.is.null)&order=created_at.desc&limit=1000')||[];
     const ids=rows.map(r=>r.id).filter(x=>x!=null);
-    const [cartas,elem]=await Promise.all([dashPorTandas('cartas_sesion','sesion_id,mazo,numero',ids),dashPorTandas('elementos_sesion','sesion_id,tipo',ids)]);
+    DASH.avisos=[];
+    let cartas=[],elem=[];
+    try{cartas=await dashPorTandas('cartas_sesion','sesion_id,mazo,numero',ids);}catch(e){DASH.avisos.push('No se pudieron leer las cartas ('+((ESTADO.ok===false&&ESTADO.detalle)||motivoCorto(e))+'): faltan mazos y cartas más repetidas.');}
+    try{elem=await dashPorTandas('elementos_sesion','sesion_id,tipo',ids);}catch(e){DASH.avisos.push('No se pudieron leer las notas y flechas ('+((ESTADO.ok===false&&ESTADO.detalle)||motivoCorto(e))+').');}
     DASH.rows=rows;DASH.cartas=cartas;DASH.elem=elem;
     dashPintar();
   }catch(e){body.innerHTML='<div class="empty-p"><div class="ei">&#128225;</div>No se pudo cargar<br><small>'+esc((ESTADO.ok===false&&ESTADO.detalle)||motivoCorto(e))+'</small></div>';}
@@ -2412,7 +2415,11 @@ function dashPintar(){
   const graf='<div class="dmes">'+c.meses.map(m=>'<div><b>'+(m.n||'')+'</b><i style="height:'+Math.round(100*m.n/maxMes)+'%"></i><span>'+m.l+'</span></div>').join('')+'</div>';
   const ds={};DIAS_SEM.forEach((d,i)=>ds[d]=c.diaSem[i]);
   const kp=(n,l)=>'<div class="sg-card"><div class="sg-n">'+n+'</div><div class="sg-l">'+l+'</div></div>';
-  body.innerHTML=
+  const conFecha=DASH.rows.filter(r=>dashFecha(r)).length;
+  const aviso='<div class="dash-nota" style="margin:0 0 12px">Datos leídos: '+DASH.rows.length+' sesiones ('+conFecha+' con fecha válida) · '+DASH.cartas.length+' cartas · '+DASH.elem.length+' notas/flechas.'
+    +(DASH.avisos||[]).map(a=>'<br><span style="color:#ffb347">⚠ '+esc(a)+'</span>').join('')
+    +(DASH.rows.length===0?'<br><span style="color:#ffb347">⚠ El servidor no ha devuelto ninguna sesión: puede ser un problema de permisos del usuario administrador.</span>':'')+'</div>';
+  body.innerHTML=aviso+
     '<div class="dash-kpis">'+kp(c.totSes,'Sesiones')+kp(c.activos+' / '+c.total,'Facilitadores activos')+kp(c.media.toFixed(1),'Cartas/sesión')+kp(c.pNota+' %','Sesiones con notas')+kp(c.pFlecha+' %','Con flechas')+kp(c.pMantel+' %','Con mantel')+'</div>'
     +'<div class="dash-sec"><h3>Facilitadores (pulsa una columna para ordenar)</h3><div style="overflow:auto">'+tabla+'</div>'
     +'<div class="dash-nota"><span class="sem v"></span>Activo: usó el programa en los últimos 30 días · <span class="sem a"></span>Bajando: entre 31 y 60 días · <span class="sem r"></span>Inactivo: más de 60 días. El estado usa siempre la última sesión, sea cual sea el periodo elegido. No se muestran nombres de participantes.</div></div>'
@@ -2426,7 +2433,8 @@ function dashPintar(){
 }
 function dashOrdenar(k){const o=DASH.orden;if(o.k===k)o.d=-o.d;else{o.k=k;o.d=(k==='nombre'||k==='mazo')?1:-1;}dashPintar();}
 function dashExportar(){
-  const c=DASH.calc||dashCalcular();
+  if(!DASH.rows.length){toast('No hay datos que exportar: el panel no ha leído ninguna sesión',4000);return;}
+  const c=dashCalcular();
   const fmt=d=>d?d.toISOString().slice(0,10):'';
   const cab=['Facilitador','Sesiones','Última vez','Días sin usar','Cartas/sesión','Mazo favorito','% con notas','% con flechas','% con mantel','Estado'];
   const etq={v:'Activo',a:'Bajando',r:'Inactivo',g:'Sin datos'};
