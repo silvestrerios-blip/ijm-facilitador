@@ -1093,7 +1093,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
 </div></div>
 <div id="proposito-headers"></div>
-<div id="ribbon-prueba">PRUEBA 08</div>
+<div id="ribbon-prueba">PRUEBA 09</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1848,10 +1848,11 @@ function crearCarta(mazo,n,x,y){
   return div;
 }
 
-function crearNota(){
+function crearNota(px,py){
   const wrap=document.getElementById('mesa-wrap');
   const div=document.createElement('div');div.className='carta carta-nota';
-  div.style.cssText=`left:${20+Math.random()*18}px;top:${18+wrap.scrollTop+Math.random()*14}px;z-index:${++zMax}`;
+  const _rest=(typeof px==='number'&&typeof py==='number');
+   div.style.cssText=`left:${_rest?px:20+Math.random()*18}px;top:${_rest?py:18+wrap.scrollTop+Math.random()*14}px;z-index:${++zMax}`;
   const hdr=document.createElement('div');hdr.className='nota-hdr';
   hdr.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#54C999" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;flex-shrink:0"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Nota</span>';
   const ta=document.createElement('textarea');ta.className='nota-body';ta.placeholder='Escribe aqu\u00ed...';ta.autocomplete='off';
@@ -1878,7 +1879,8 @@ function crearNota(){
   div.addEventListener('mousedown',()=>{sel(div);div.style.zIndex=++zMax;});
   addDel(div);
   document.getElementById('mesa').appendChild(div);cartasMesa.push(div);actualizarContador();actualizarInfoSesion();
-  document.getElementById('empty').classList.add('hidden');setTimeout(()=>ta.focus(),80);
+  document.getElementById('empty').classList.add('hidden');if(!_rest)setTimeout(()=>ta.focus(),80);
+  return div;
 }
 
 function addDel(div){const d=document.createElement('button');d.className='btn-del';d.textContent='\u2715';d.onclick=e=>{e.stopPropagation();elimCarta(div);};div.appendChild(d);}
