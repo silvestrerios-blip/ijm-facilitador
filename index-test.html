@@ -820,6 +820,12 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #mazo-menu .fm-sep{height:1px;background:rgba(255,255,255,.12);margin:2px 0}
 #mazo-menu .fm-del{color:#ff7070;border:1px solid rgba(255,90,90,.4);background:rgba(255,80,80,.06)}
 #mazo-menu .fm-del:hover{background:rgba(255,80,80,.25);color:#fff}
+#mesa-wrap{isolation:isolate}
+#btn-vaciar-descarga{position:fixed;left:6px;top:calc(var(--tb) + 4px);width:calc(var(--cw,180px) + 16px);height:26px;z-index:60;display:none;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(30,30,30,.92);color:rgba(255,255,255,.75);font-family:'Outfit',sans-serif;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;padding:0}
+#btn-vaciar-descarga.on{display:flex}
+#btn-vaciar-descarga:hover{border-color:#ff7070;color:#ff9a9a}
+#btn-vaciar-descarga.arm{border-color:#ff5050;background:rgba(220,50,50,.92);color:#fff}
+@media print{#btn-vaciar-descarga{display:none!important}}
 </style>
 </head>
 <body>
@@ -928,7 +934,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 </div>
 
 <div id="mesa-wrap"><div id="mesa">
-  <div id="franja-descarga"><span>DESCARGA</span></div>
+  <div id="franja-descarga"></div>
   <button id="btn-limpiar-despliegue" onclick="limpiarDespliegueSubgrupo()">&#10005; Limpiar despliegue</button>
   <button id="badge-sin-sesion" onclick="abrirPanel('sesion')">&#9888; Sin sesi&#243;n activa</button>
   <svg id="mantel-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -1000,8 +1006,6 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   <button class="fm-btn" onclick="elegirMazoOpc(2)">2 cartas</button>
   <button class="fm-btn" onclick="elegirMazoOpc(3)">3 cartas</button>
   <button class="fm-btn" onclick="elegirMazoOpc(5)">5 cartas</button>
-  <div class="fm-sep"></div>
-  <button class="fm-btn fm-del" onclick="elegirMazoOpc('del')">&#128465; Borrar</button>
 </div>
 <div id="flecha-menu">
   <button class="fm-btn" onclick="document.getElementById('flecha-menu').classList.remove('on');crearNota()">&#9998; Nota</button>
@@ -1140,8 +1144,9 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 14</div>
+<div id="ribbon-prueba">PRUEBA 15</div>
 <div id="sync-bar" onclick="verEstado()"></div>
+<button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="toast"></div>
 
 <script>
@@ -1586,7 +1591,7 @@ function iniciarSincro() {
 }
 
 // La franja de descarga solo se ve cuando no hay mantel activo
-setInterval(()=>{const f=document.getElementById('franja-descarga');if(f)f.classList.toggle('on',!mantelActual&&!!sesionActual);},300);
+setInterval(()=>{const _on=!mantelActual&&!!sesionActual;const f=document.getElementById('franja-descarga');if(f)f.classList.toggle('on',_on);const _bv=document.getElementById('btn-vaciar-descarga');if(_bv)_bv.classList.toggle('on',_on);},300);
 if(MODO_PRUEBA){document.body.classList.add('prueba');document.title='IJM Facilitador · PRUEBA';}
 
 
@@ -1849,7 +1854,7 @@ function sacarCarta(mazo,el){
   if(el) el.classList.add('on');
   const m=MAZOS[mazo],n=Math.floor(Math.random()*m.n)+1;
   const wrap=document.getElementById('mesa-wrap');
-  crearCarta(mazo,n,14+Math.random()*18,14+wrap.scrollTop+Math.random()*14);
+  crearCarta(mazo,n,14+Math.random()*18,38+wrap.scrollTop+Math.random()*14);
   document.getElementById('empty').classList.add('hidden');
 }
 
@@ -2849,7 +2854,6 @@ function cerrarMazoMenu(){
 function elegirMazoOpc(o){
   const mazo=MAZO_MENU;cerrarMazoMenu();if(!mazo)return;
   if(o===1)sacarCarta(mazo,null);
-  else if(o==='del')borrarColumna(mazo);
   else sacarColumna(o,mazo);
 }
 document.addEventListener('click',e=>{
@@ -3805,7 +3809,7 @@ function sacarColumna(n,mazo){
   const ch = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ch') || '120');
   const cardH = ch + 4;
   const x = 14;
-  const baseY = wrap.scrollTop + 14;
+  const baseY = wrap.scrollTop + 38;
   const usados = new Set();
 
   for(let i = 0; i < n; i++){
@@ -3823,20 +3827,41 @@ function sacarColumna(n,mazo){
   document.getElementById('empty').classList.add('hidden');
 }
 
+let _vdTimer=null;
+function desarmarVaciar(){
+  clearTimeout(_vdTimer);
+  const b=document.getElementById('btn-vaciar-descarga');
+  if(b){b.classList.remove('arm');const t=b.querySelector('.vd-t');if(t)t.textContent='Descarga';}
+}
+function vaciarDescarga(){
+  const b=document.getElementById('btn-vaciar-descarga');
+  if(!b.classList.contains('arm')){
+    b.classList.add('arm');b.querySelector('.vd-t').textContent='\u00bfBorrar todo?';
+    _vdTimer=setTimeout(desarmarVaciar,3500);return;
+  }
+  desarmarVaciar();
+  const antes=cartasMesa.length;
+  borrarColumna('*');
+  const n=antes-cartasMesa.length;
+  toast(n?('Descarga vaciada ('+n+(n===1?' carta)':' cartas)')):'No hab\u00eda cartas en la descarga',2200);
+}
+
 function borrarColumna(mazo){
-  // Solo borrar las que siguen en su posición original (no movidas); con «mazo», solo las de ese mazo
-  const porBorrar = cartasColumna.filter(c=>{
-    if(!document.contains(c)) return false;
-    if(mazo && c._mazo!==mazo) return false;
-    const cx = parseInt(c.style.left)||0;
-    // Si la carta sigue cerca de la columna izquierda (x < 30px)
-    return cx < 30;
-  });
+  let porBorrar;
+  if(mazo){
+    // «Borrar» de un mazo: todas las cartas de ese mazo que siguen en la franja de descarga
+    // (tanto las sacadas en columna como las sacadas de una en una).
+    const franjaW=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cw'))||180)+28;
+    porBorrar=cartasMesa.filter(c=>c._mazo&&(mazo==='*'||c._mazo===mazo)&&document.contains(c)&&((parseInt(c.style.left)||0)+(c.offsetWidth||0)/2)<franjaW);
+  }else{
+    // Antes de sacar una columna nueva: se quitan las de la columna anterior que no se han movido
+    porBorrar=cartasColumna.filter(c=>document.contains(c)&&(parseInt(c.style.left)||0)<30);
+  }
   porBorrar.forEach(c=>{
     c.remove();
-    cartasMesa = cartasMesa.filter(m=>m!==c);
+    cartasMesa=cartasMesa.filter(m=>m!==c);
   });
-  cartasColumna = cartasColumna.filter(c=>document.contains(c) && ((parseInt(c.style.left)||0) >= 30 || (mazo && c._mazo!==mazo)));
+  cartasColumna=cartasColumna.filter(c=>document.contains(c)&&!porBorrar.includes(c));
   actualizarContador();
   actualizarInfoSesion();
   if(cartasMesa.length===0) document.getElementById('empty').classList.remove('hidden');
