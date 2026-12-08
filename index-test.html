@@ -1147,7 +1147,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 15</div>
+<div id="ribbon-prueba">PRUEBA 15d</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="toast"></div>
@@ -3018,7 +3018,10 @@ async function mostrarSubgruposEnMenu(grupo){
 }
 
 function updateToolbarHeight(){
-  const h = document.getElementById('toolbar').offsetHeight;
+  const _t = document.getElementById('toolbar');
+  _t.style.height = 'auto';
+  const h = _t.offsetHeight;
+  _t.style.height = '';
   document.documentElement.style.setProperty('--tb', h+'px');
 }
 
