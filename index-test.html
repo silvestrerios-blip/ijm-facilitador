@@ -13,7 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{--v:#54C999;--vd:#3aaa7f;--mesa:#606060;--tb:72px;--safe-b:env(safe-area-inset-bottom,0px)}
+:root{--v:#54C999;--vd:#3aaa7f;--mesa:#606060;--tb:79px;--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:'Outfit',sans-serif}
 body{background:var(--mesa);color:#fff}
@@ -285,7 +285,7 @@ body{background:var(--mesa);color:#fff}
 
 @media print{
   @page { size: A4 landscape; margin: 10mm; }
-  #toolbar,#panel,#modal-cerrar,#modal-carta,#flecha-menu,
+  #toolbar,#panel,#modal-cerrar,#modal-carta,#flecha-menu,#mazo-menu,
   .btn-del,#badge-sin-sesion,#btn-limpiar-despliegue,
   #btn-girar-todas,#grupos-menu,#toolbar-row3,#toolbar-row4,
   #proposito-headers,#empty,#toast,#ver-overlay { display:none!important }
@@ -799,6 +799,27 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 .dmes i{display:block;width:100%;background:var(--v);border-radius:3px 3px 0 0;min-height:1px}
 .dmes b{font-size:9px;color:#fff;margin-bottom:2px}
 .dash-nota{font-size:10px;color:rgba(255,255,255,.4);margin-top:8px;line-height:1.5}
+
+/* ── PRUEBA 14: barra reorganizada ── */
+#toolbar-row1{height:42px}
+#toolbar-row2{height:36px;gap:6px}
+#mazo-btns{display:flex;align-items:center;gap:5px;flex-shrink:0}
+#toolbar-row2 .chip-mazo{height:27px;padding:0 9px;border-radius:8px;gap:4px;border-width:1.5px}
+.chip-mazo .caret{font-size:9px;color:rgba(255,255,255,.55);margin-left:1px}
+#toolbar-row2 .chip-tool{height:27px;padding:0 9px;border-radius:8px;border-width:1.5px}
+#toolbar-row2 .chip-tool svg{height:14px;width:auto}
+#toolbar-row2 .col-btn,#toolbar-row2 #btn-limpiar{height:27px;border-radius:8px}
+#toolbar-row2 #btn-limpiar{padding:0 12px;font-size:11px;font-weight:800}
+#toolbar-row1 #btn-sesion-tb{height:27px;border-radius:8px}
+#mazo-menu{position:fixed;z-index:300;background:rgba(22,22,22,.97);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px;display:none;flex-direction:column;gap:4px;box-shadow:0 8px 28px rgba(0,0,0,.55);backdrop-filter:blur(10px);min-width:150px}
+#mazo-menu.on{display:flex}
+#mazo-menu-tit{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.4);padding:3px 6px 2px}
+#mazo-menu .fm-btn{padding:9px 12px;font-size:13px}
+#mazo-menu .fm-uno{font-size:17px;font-weight:900;padding:12px 14px;background:rgba(84,201,153,.25);border:1.5px solid var(--v);color:#fff}
+#mazo-menu .fm-uno:hover{background:rgba(84,201,153,.4)}
+#mazo-menu .fm-sep{height:1px;background:rgba(255,255,255,.12);margin:2px 0}
+#mazo-menu .fm-del{color:#ff7070;border:1px solid rgba(255,90,90,.4);background:rgba(255,80,80,.06)}
+#mazo-menu .fm-del:hover{background:rgba(255,80,80,.25);color:#fff}
 </style>
 </head>
 <body>
@@ -830,34 +851,34 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       </svg>
       <div class="ijm-text"><span class="t1">INNER</span><span class="t2">JOURNEY</span><span class="t3">METHOD&#8482;</span></div>
     </div>
-    <div class="sep"></div>
-  <div class="chips">
-    <div class="chip on" onclick="sacarCarta('general',this)" title="General (107 cartas)">
-      <svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px;flex-shrink:0" viewBox="0 0 24 24" fill="none">
+    <div style="flex:1"></div>
+  <div class="tb-right">
+    <i id="sync-dot" class="wait" onclick="verEstado()"></i>
+    <button id="btn-sesion-tb" class="col-btn" onclick="abrirPanel('sesion')" style="display:none;font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.4);color:rgba(255,255,255,.8)" title="Participante de la sesi&#243;n abierta"></button>
+    <div id="user-badge">&#8212;</div>
+    <button id="btn-stats" class="tb-btn" title="Estad&#237;sticas" onclick="abrirPanel('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </button>
+  </div>
+  </div><!-- end toolbar-row1 -->
+  <div id="toolbar-row2">
+    <div id="mazo-btns">
+    <div class="chip chip-mazo" onclick="toggleMazoMenu(event,'general')" title="IJM &#8212; General (107 cartas)">
+      <svg style="width:15px;height:15px;vertical-align:middle;flex-shrink:0" viewBox="0 0 24 24" fill="none">
         <path d="M12 4C12 4,18.5 4.7,19.3 10C20 15.3,15 18.5,10.5 17C6 15.5,5.5 11,7.8 8.5C10 6,13.8 6.8,14.8 9.3C15.8 11.8,13.8 13.8,11.5 13.2C9.2 12.6,9 10.5,10.5 9.5C12 8.5,13.3 9.3,13.3 11" stroke="#54C999" stroke-width="1.8" stroke-linecap="round"/>
         <circle cx="18" cy="5.5" r="1" fill="#54C999" opacity=".8"/>
-        <circle cx="7" cy="16" r=".8" fill="#54C999" opacity=".5"/>
-      </svg><span style="font-size:9px;font-weight:900;letter-spacing:.5px">IJM</span>
+      </svg><span style="font-size:10px;font-weight:900;letter-spacing:.5px">IJM</span><span class="caret">&#9662;</span>
     </div>
-    <div class="chip" onclick="sacarCarta('s',this)" title="S - Sentimientos">
-      <svg style="width:16px;height:16px;vertical-align:middle;flex-shrink:0" viewBox="0 0 16 16">
-        <rect x="0" y="0" width="16" height="16" rx="2.5" fill="#d42020"/>
-        <text x="8" y="12" font-family="sans-serif" font-size="11" font-weight="900" fill="white" text-anchor="middle">S</text>
-      </svg>
+    <div class="chip chip-mazo" onclick="toggleMazoMenu(event,'n')" title="N &#8212; Necesidades">
+      <svg style="width:16px;height:16px;vertical-align:middle;flex-shrink:0" viewBox="0 0 16 16"><rect x="0" y="0" width="16" height="16" rx="2.5" fill="#1a55cc"/><text x="8" y="12" font-family="sans-serif" font-size="11" font-weight="900" fill="white" text-anchor="middle">N</text></svg><span class="caret">&#9662;</span>
     </div>
-    <div class="chip" onclick="sacarCarta('n',this)" title="N - Necesidades">
-      <svg style="width:16px;height:16px;vertical-align:middle;flex-shrink:0" viewBox="0 0 16 16">
-        <rect x="0" y="0" width="16" height="16" rx="2.5" fill="#1a55cc"/>
-        <text x="8" y="12" font-family="sans-serif" font-size="11" font-weight="900" fill="white" text-anchor="middle">N</text>
-      </svg>
+    <div class="chip chip-mazo" onclick="toggleMazoMenu(event,'s')" title="S &#8212; Sentimientos">
+      <svg style="width:16px;height:16px;vertical-align:middle;flex-shrink:0" viewBox="0 0 16 16"><rect x="0" y="0" width="16" height="16" rx="2.5" fill="#d42020"/><text x="8" y="12" font-family="sans-serif" font-size="11" font-weight="900" fill="white" text-anchor="middle">S</text></svg><span class="caret">&#9662;</span>
     </div>
-    <div class="chip" onclick="sacarCarta('pal',this)" title="PAL - Equilibradores">
-      <svg style="width:36px;height:16px;vertical-align:middle;flex-shrink:0" viewBox="0 0 36 16">
-        <rect x="0" y="2" width="36" height="12" rx="6" fill="#2a2a2a" stroke="#54C999" stroke-width="1"/>
-        <text x="18" y="11.5" font-family="sans-serif" font-size="7.5" font-weight="700" fill="#54C999" text-anchor="middle">PAL</text>
-      </svg>
+    <div class="chip chip-mazo" onclick="sacarCarta('pal',null)" title="PAL &#8212; Equilibradores (1 carta)">
+      <svg style="width:36px;height:16px;vertical-align:middle;flex-shrink:0" viewBox="0 0 36 16"><rect x="0" y="2" width="36" height="12" rx="6" fill="#2a2a2a" stroke="#54C999" stroke-width="1"/><text x="18" y="11.5" font-family="sans-serif" font-size="7.5" font-weight="700" fill="#54C999" text-anchor="middle">PAL</text></svg>
     </div>
-    <div class="chip" onclick="sacarCarta('ic',this)" title="IC - Iconos">
+    <div class="chip chip-mazo" onclick="sacarCarta('ic',null)" title="IC &#8212; Iconos (1 carta)">
       <svg style="width:16px;height:18px;vertical-align:middle;flex-shrink:0" viewBox="0 0 16 18">
         <circle cx="9" cy="2.5" r="2" fill="#F4A020"/>
         <path d="M9 4.5L8 9L5.5 13" stroke="#F4A020" stroke-width="1.4" stroke-linecap="round" fill="none"/>
@@ -867,40 +888,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
         <path d="M4 16L6 13L10.5 9L13 6L13 16Z" fill="rgba(244,160,32,0.2)" stroke="#F4A020" stroke-width=".8"/>
       </svg>
     </div>
-
-  </div>
-  <div class="sep"></div>
-  <div class="tb-right">
-    <i id="sync-dot" class="wait" onclick="verEstado()"></i>
-    <div id="user-badge">&#8212;</div>
-    <button id="btn-stats" class="tb-btn" title="Estad&#237;sticas" onclick="abrirPanel('stats')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-    </button>
-    
-
-    <button id="btn-limpiar" onclick="pedirLimpiar()">&#128465; Limpiar</button>
-  </div>
-  </div><!-- end toolbar-row1 -->
-  <div id="toolbar-row2">
-    <span class="col-row-label">Selecci&#243;n</span>
-    <div id="col-btns">
-      <button class="col-btn" onclick="sacarColumna(2)" title="2 cartas">2</button>
-      <button class="col-btn" onclick="sacarColumna(3)" title="3 cartas">3</button>
-      <button class="col-btn" onclick="sacarColumna(5)" title="5 cartas">5</button>
-      <button class="col-btn col-btn-del" onclick="borrarColumna()" title="Borrar columna de descarga (solo las cartas que siguen en ella)">
-        <svg viewBox="0 0 16 16" fill="none" width="16" height="16">
-          <path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-          <line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
-      </button>
     </div>
-    <div id="subgrupo-activo-wrap">
-      <span id="subgrupo-grupo-label"></span>
-      <span id="subgrupo-activo-label"></span>
-    </div>
-    <button id="chip-grupos" class="col-btn" onclick="toggleGruposRow(event)" style="display:none;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">GRUPOS</button>
-    <button class="col-btn" onclick="toggleMantelMenu(event)" id="btn-mantel" style="font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">DIN&#193;MICAS</button>
     <span class="tool-sep"></span>
     <div id="tools-anot" style="display:flex;gap:4px;align-items:center">
     <div class="chip chip-tool" onclick="toggleFlechaMenu(event)" title="Anotar">
@@ -911,13 +899,19 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
       <svg style="width:14px;height:12px;vertical-align:middle;flex-shrink:0;margin-left:3px" viewBox="0 0 20 14" fill="none"><path d="M1 7 L19 7" stroke="#54C999" stroke-width="2" stroke-linecap="round"/><path d="M14 3 L19 7 L14 11" stroke="#54C999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     </div>
+    <button class="col-btn" onclick="toggleMantelMenu(event)" id="btn-mantel" style="font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">DIN&#193;MICAS</button>
+    <div id="subgrupo-activo-wrap">
+      <span id="subgrupo-grupo-label"></span>
+      <span id="subgrupo-activo-label"></span>
+    </div>
+    <button id="chip-grupos" class="col-btn" onclick="toggleGruposRow(event)" style="display:none;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">GRUPOS</button>
     <div style="flex:1"></div>
     <div style="display:flex;align-items:center;gap:5px;margin-right:4px">
       <span style="font-size:9px;color:rgba(255,255,255,.35);font-weight:700">&#128269;</span>
       <input id="scale-slider" type="range" min="25" max="150" value="100" oninput="setScale(this.value)" style="width:70px;accent-color:var(--v);height:3px;cursor:pointer">
       <span id="scale-val" style="font-size:9px;font-weight:700;color:var(--v);min-width:26px">50%</span>
     </div>
-    <button id="btn-sesion-tb" class="col-btn" onclick="abrirPanel('sesion')" style="display:none;font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.4);color:rgba(255,255,255,.8)" title="Participante de la sesi&#243;n abierta"></button>
+    <button id="btn-limpiar" onclick="pedirLimpiar()">&#128465; Limpiar</button>
     <button id="btn-menu-tb" class="col-btn" onclick="abrirPanel('sesion')" style="font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.55);color:var(--v)">&#9776; MEN&#218;</button>
   </div><!-- end toolbar-row2 -->
   <div id="toolbar-row3">
@@ -1000,6 +994,15 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 </div>
 
 <div id="mantel-menu" style="display:none"></div>
+<div id="mazo-menu">
+  <div id="mazo-menu-tit"></div>
+  <button class="fm-btn fm-uno" onclick="elegirMazoOpc(1)">1 carta</button>
+  <button class="fm-btn" onclick="elegirMazoOpc(2)">2 cartas</button>
+  <button class="fm-btn" onclick="elegirMazoOpc(3)">3 cartas</button>
+  <button class="fm-btn" onclick="elegirMazoOpc(5)">5 cartas</button>
+  <div class="fm-sep"></div>
+  <button class="fm-btn fm-del" onclick="elegirMazoOpc('del')">&#128465; Borrar</button>
+</div>
 <div id="flecha-menu">
   <button class="fm-btn" onclick="document.getElementById('flecha-menu').classList.remove('on');crearNota()">&#9998; Nota</button>
   <button class="fm-btn" onclick="crearFlecha('der')">&#8594; Derecha</button>
@@ -1137,7 +1140,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 13</div>
+<div id="ribbon-prueba">PRUEBA 14</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <div id="toast"></div>
 
@@ -1599,7 +1602,7 @@ function abrirSesionInicial(){
   switchTab('sesion');
   setTimeout(()=>{const i=document.getElementById('inp-participante');if(i&&!sesionActual)i.focus();},60);
 }
-['sacarCarta','sacarColumna','sacarSubgrupo','sacarGrupoOnOff','confirmarCircular','setMantelProposito'].forEach(n=>{
+['sacarCarta','sacarColumna','toggleMazoMenu','sacarSubgrupo','sacarGrupoOnOff','confirmarCircular','setMantelProposito'].forEach(n=>{
   const o=window[n];
   window[n]=function(){ if(!requiereSesion()) return; return o.apply(this,arguments); };
 });
@@ -2737,6 +2740,7 @@ function toggleFlechaMenu(e){
   e.stopPropagation();
   const m=document.getElementById('flecha-menu');
   const btn=e.currentTarget.getBoundingClientRect();
+  cerrarMazoMenu();
   if(m.classList.contains('on')){m.classList.remove('on');return;}
   m.style.left=Math.max(4,btn.left-4)+'px';
   m.style.bottom='auto';
@@ -2819,6 +2823,38 @@ function crearFlecha(dir){
   document.getElementById('empty').classList.add('hidden');
   setTimeout(()=>ta.focus(),80);
 }
+
+
+// ── PRUEBA 14: desplegable de IJM / N / S ──
+let MAZO_MENU=null;
+const MAZO_TIT={general:'IJM',s:'S \u00b7 Sentimientos',n:'N \u00b7 Necesidades'};
+function toggleMazoMenu(e,mazo){
+  e.stopPropagation();
+  const m=document.getElementById('mazo-menu');
+  const btn=e.currentTarget.getBoundingClientRect();
+  document.getElementById('flecha-menu').classList.remove('on');
+  if(m.classList.contains('on')&&MAZO_MENU===mazo){cerrarMazoMenu();return;}
+  MAZO_MENU=mazo;
+  document.getElementById('mazo-menu-tit').textContent=MAZO_TIT[mazo]||mazo;
+  document.querySelectorAll('.chip-mazo').forEach(c=>c.classList.remove('on'));
+  e.currentTarget.classList.add('on');
+  m.style.left=Math.max(4,btn.left-4)+'px';
+  m.style.top=(btn.bottom+6)+'px';
+  m.classList.add('on');
+}
+function cerrarMazoMenu(){
+  document.getElementById('mazo-menu').classList.remove('on');
+  document.querySelectorAll('.chip-mazo').forEach(c=>c.classList.remove('on'));
+}
+function elegirMazoOpc(o){
+  const mazo=MAZO_MENU;cerrarMazoMenu();if(!mazo)return;
+  if(o===1)sacarCarta(mazo,null);
+  else if(o==='del')borrarColumna(mazo);
+  else sacarColumna(o,mazo);
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#mazo-menu'))cerrarMazoMenu();
+});
 
 // Close flecha menu on outside click
 document.addEventListener('click',e=>{
@@ -3759,7 +3795,9 @@ function toggleVerNota(e){
 // ══════════════════════════════════════════
 let cartasColumna = [];
 
-function sacarColumna(n){
+function sacarColumna(n,mazo){
+  mazo=mazo||'general';
+  const _nMazo=(MAZOS[mazo]||MAZOS.general).n;
   // Solo borrar las cartas que siguen en la columna (no han sido movidas)
   borrarColumna();
   const wrap = document.getElementById('mesa-wrap');
@@ -3772,10 +3810,10 @@ function sacarColumna(n){
 
   for(let i = 0; i < n; i++){
     let num;
-    do{ num = Math.floor(Math.random()*107)+1; }while(usados.has(num));
+    do{ num = Math.floor(Math.random()*_nMazo)+1; }while(usados.has(num));
     usados.add(num);
     const y = baseY + i * (cardH + 8);
-    const div = crearCarta('general', num, x, y);
+    const div = crearCarta(mazo, num, x, y);
     if(div){
       div._esColumna = true;
       div._colX = x;
@@ -3785,10 +3823,11 @@ function sacarColumna(n){
   document.getElementById('empty').classList.add('hidden');
 }
 
-function borrarColumna(){
-  // Solo borrar las que siguen en su posición original (no movidas)
+function borrarColumna(mazo){
+  // Solo borrar las que siguen en su posición original (no movidas); con «mazo», solo las de ese mazo
   const porBorrar = cartasColumna.filter(c=>{
     if(!document.contains(c)) return false;
+    if(mazo && c._mazo!==mazo) return false;
     const cx = parseInt(c.style.left)||0;
     // Si la carta sigue cerca de la columna izquierda (x < 30px)
     return cx < 30;
@@ -3797,7 +3836,7 @@ function borrarColumna(){
     c.remove();
     cartasMesa = cartasMesa.filter(m=>m!==c);
   });
-  cartasColumna = cartasColumna.filter(c=>document.contains(c) && (parseInt(c.style.left)||0) >= 30);
+  cartasColumna = cartasColumna.filter(c=>document.contains(c) && ((parseInt(c.style.left)||0) >= 30 || (mazo && c._mazo!==mazo)));
   actualizarContador();
   actualizarInfoSesion();
   if(cartasMesa.length===0) document.getElementById('empty').classList.remove('hidden');
