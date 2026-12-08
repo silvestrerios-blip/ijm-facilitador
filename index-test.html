@@ -1009,11 +1009,6 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
         <div id="estado-pend"></div>
         <button id="btn-reintentar" onclick="reintentarAhora()">Reintentar ahora</button>
       </div>
-      <div id="util-box">
-        <label for="inp-cmd">Utilidades</label>
-        <input id="inp-cmd" type="text" placeholder="Escribe un comando y pulsa Intro" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')ejecutarComando(this.value)">
-        <small id="cmd-ayuda"></small>
-      </div>
     </div>
     <div style="display:none"><input id="scale-slider" type="range" min="25" max="150" value="100"><span id="scale-val">100%</span></div>
     <div id="tc-historial" style="display:none">
@@ -1035,7 +1030,12 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
           &#128231; Enviar email de reset
         </button>
         <div id="reset-msg" style="display:none;margin-top:8px;font-size:10px;text-align:center;color:rgba(84,201,153,.8)"></div>
+      <div id="util-box">
+        <label for="inp-cmd">Utilidades</label>
+        <input id="inp-cmd" type="text" placeholder="Escribe un comando y pulsa Intro" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')ejecutarComando(this.value)">
+        <small id="cmd-ayuda"></small>
       </div>
+    </div>
     </div>
   </div>
 </div>
@@ -1210,7 +1210,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 15h</div>
+<div id="ribbon-prueba">PRUEBA 15j</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="toast"></div>
@@ -1257,8 +1257,8 @@ async function doLogin(){
     iniciarRefreshJWT();
     iniciarSincro();
     dibujarDispChips();
-    if(dispGuardado()){setScale(baseZoom());abrirSesionInicial();}
-    else mostrarModalDisp();
+    setScale(baseZoom());
+    mostrarModalDisp();   // en cada entrada: elegir pantalla o confirmar la actual
   }catch(e){errEl.textContent=e.message;}
   document.getElementById('btn-login').textContent='Entrar';
 }
@@ -2251,7 +2251,7 @@ function cerrarPanel(){document.getElementById('panel').classList.remove('open')
 function switchTab(tab){
   panelTab=tab;
   ['sesion','historial','stats','ajustes'].forEach(t=>{document.getElementById(`tc-${t}`).style.display=t===tab?'block':'none';const el=document.getElementById(`ptab-${t}`);if(el)el.classList.toggle('on',t===tab);});
-  document.getElementById('panel-title').textContent=tab==='sesion'?'Men\u00fa':tab==='historial'?'Historial':'Estad\u00edsticas';
+  document.getElementById('panel-title').textContent=tab==='sesion'?'Men\u00fa':tab==='historial'?'Historial':tab==='ajustes'?'Ajustes':'Estad\u00edsticas';
   if(tab==='historial')cargarHistorial();if(tab==='stats')cargarStats();
 }
 
@@ -2798,11 +2798,18 @@ function baseZoom(){const c=zoomPersonal();if(c)return c;const k=dispGuardado();
 function zoomRel(v){return Math.max(25,Math.min(150,Math.round(v*baseZoom()/100)));}
 function detectarDisp(){const w=window.innerWidth||1280;return w<600?'movil':w<1100?'tablet':w<=1700?'portatil':'grande';}
 function mostrarModalDisp(){
-  const det=detectarDisp();
+  const guard=dispGuardado(),per=zoomPersonal(),det=detectarDisp();
+  const sel=per?'custom':(guard||det);
+  const etq=k=>k===sel&&!per?(guard?' \u00b7 actual':' \u00b7 detectado'):'';
   document.getElementById('disp-opciones').innerHTML=Object.keys(DISP).map(k=>
-    `<button class="${k===det?'det':''}" onclick="elegirDisp('${k}',true)">${DISP[k].n}${k===det?' \u00b7 detectado':''}<small>${DISP[k].d}</small></button>`).join('')
+    `<button class="${k===sel?'det':''}" onclick="elegirDisp('${k}',true)">${DISP[k].n}${etq(k)}<small>${DISP[k].d}</small></button>`).join('')
+    +(per?`<button class="det" onclick="usarPersonal()">Personalizado ${per}% \u00b7 actual<small>tu tama\u00f1o de cartas</small></button>`:'')
     +`<button onclick="abrirZoom(true)">&#128269; Zoom / personalizar<small>ajusto yo el tama\u00f1o de las cartas</small></button>`;
   document.getElementById('modal-disp').classList.add('on');
+}
+function usarPersonal(){
+  document.getElementById('modal-disp').classList.remove('on');
+  setScale(baseZoom());dibujarDispChips();abrirSesionInicial();
 }
 function elegirDisp(k,inicio){
   if(!DISP[k])return;
