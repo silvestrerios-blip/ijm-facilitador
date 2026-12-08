@@ -820,14 +820,20 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #pantalla-box{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
 #pantalla-box>label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px}
 #scale-val{color:var(--v)}
-#scale-slider{width:100%;accent-color:var(--v);cursor:pointer;touch-action:none}
 #disp-chips{display:flex;gap:6px;flex-wrap:wrap}
 #disp-chips button{flex:1;min-width:70px;padding:9px 6px;border-radius:8px;border:1.5px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.7);font-size:11px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer}
 #disp-chips button.on{border-color:var(--v);color:#fff;background:rgba(84,201,153,.18)}
-#zoom-prev-wrap{display:none;margin-top:10px;text-align:center}
-#zoom-prev-wrap.on{display:block}
-#zoom-prev{margin:0 auto;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:#1c3a30 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-weight:900;letter-spacing:2px;overflow:hidden}
-#zoom-prev-txt{display:block;margin-top:6px;font-size:10px;color:rgba(255,255,255,.5)}
+#btn-zoom-aj{width:100%;margin-top:8px;padding:11px;border-radius:8px;border:1.5px solid rgba(84,201,153,.45);background:transparent;color:var(--v);font-size:12px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer}
+#zoom-ctl{position:fixed;left:6px;top:calc(var(--tb) + 38px);z-index:120;display:none;flex-direction:column;align-items:center;gap:8px;min-width:calc(var(--cw,180px) + 16px);padding:8px;border-radius:10px;background:rgba(22,22,22,.94);border:1px solid rgba(84,201,153,.4);box-shadow:0 8px 28px rgba(0,0,0,.55);font-family:'Outfit',sans-serif}
+#zoom-ctl.on{display:flex}
+#zoom-ctl .zc-row{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+#zoom-ctl .zc-row b{flex:1;text-align:center;font-size:15px;color:#fff;min-width:48px}
+#zoom-ctl button{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid rgba(84,201,153,.5);background:rgba(255,255,255,.06);color:#fff;font-size:22px;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif;touch-action:manipulation}
+#zoom-ctl .zc-sec,#zoom-ctl .zc-ok{flex:1;font-size:11px;text-transform:uppercase;letter-spacing:.6px;min-height:38px;padding:0 6px}
+#zoom-ctl .zc-ok{background:var(--v);border-color:var(--v)}
+@media print{#zoom-ctl{display:none!important}}
+#zoom-prev{width:var(--cw,180px);height:var(--ch,120px);border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:#1c3a30 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-weight:900;letter-spacing:2px;overflow:hidden}
+#zoom-prev-txt{font-size:10px;color:rgba(255,255,255,.55);text-align:center}
 #modal-disp{position:fixed;inset:0;z-index:720;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 #modal-disp.on{display:flex}
 #modal-disp-box{background:#222;border:1px solid rgba(84,201,153,.3);border-radius:14px;padding:24px 22px;text-align:center;max-width:360px;width:92%;color:#fff;font-family:'Outfit',sans-serif}
@@ -1008,14 +1014,8 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
         <input id="inp-cmd" type="text" placeholder="Escribe un comando y pulsa Intro" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')ejecutarComando(this.value)">
         <small id="cmd-ayuda"></small>
       </div>
-      <div id="pantalla-box">
-        <label>Pantalla</label>
-        <div id="disp-chips"></div>
-        <label style="margin-top:12px">Tama&#241;o de las cartas <span id="scale-val">100%</span></label>
-        <input id="scale-slider" type="range" min="25" max="150" value="100" oninput="previewZoom(this.value)" onchange="setScale(this.value)" onpointerdown="mostrarPreviewZoom()">
-        <div id="zoom-prev-wrap"><div id="zoom-prev"><span>IJM</span></div><small id="zoom-prev-txt"></small></div>
-      </div>
     </div>
+    <div style="display:none"><input id="scale-slider" type="range" min="25" max="150" value="100"><span id="scale-val">100%</span></div>
     <div id="tc-historial" style="display:none">
       <input id="h-search" type="text" placeholder="&#128269; Buscar participante..." oninput="filtrarHistorial(this.value)">
       <label id="h-vacias-wrap" style="display:none;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.55);margin:6px 0"><input type="checkbox" id="h-ocultar-vacias" onchange="cargarHistorial()"> Ocultar sesiones vac&#237;as (0 cartas)</label>
@@ -1023,6 +1023,11 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     </div>
     <div id="tc-stats" style="display:none"><div id="stats-content"><div class="empty-p"><div class="ei">&#128202;</div>Cargando...</div></div></div>
     <div id="tc-ajustes" style="display:none">
+      <div id="pantalla-box" style="margin-top:6px">
+        <label>Pantalla</label>
+        <div id="disp-chips"></div>
+        <button id="btn-zoom-aj" onclick="abrirZoom(false)">&#128269; Zoom / personalizar</button>
+      </div>
       <div class="pfield" style="margin-top:8px">
         <label>&#128274; Cambiar contrase&#241;a</label>
         <p style="font-size:10px;color:rgba(255,255,255,.4);margin:6px 0 10px">Te enviaremos un email con un enlace para cambiar tu contrase&#241;a.</p>
@@ -1090,6 +1095,12 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     </div>
     <button onclick="imprimirAntesDeCerrar()" style="width:100%;margin-top:10px;padding:9px;border-radius:8px;border:1px solid rgba(84,201,153,.4);background:transparent;color:#54C999;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;font-family:'Outfit',sans-serif">&#128424; Imprimir antes de cerrar</button>
   </div>
+</div>
+<div id="zoom-ctl">
+  <div id="zoom-prev"><span>IJM</span></div>
+  <div id="zoom-prev-txt"></div>
+  <div class="zc-row"><button onclick="zoomPaso(-10)" aria-label="Menos">&minus;</button><b id="zoom-ctl-val">100%</b><button onclick="zoomPaso(10)" aria-label="M&aacute;s">+</button></div>
+  <div class="zc-row"><button class="zc-sec" onclick="zoomReset()">Restablecer</button><button class="zc-ok" onclick="zoomListo()">Listo</button></div>
 </div>
 <div id="modal-disp"><div id="modal-disp-box">
   <h3>&#128241; &iquest;En qu&eacute; pantalla trabajas?</h3>
@@ -1199,7 +1210,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 15g</div>
+<div id="ribbon-prueba">PRUEBA 15h</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="toast"></div>
@@ -2236,9 +2247,9 @@ function salirApp(){
 
 // ── PANEL ──
 function abrirPanel(tab){const p=document.getElementById('panel');if(p.classList.contains('open')&&panelTab===tab){cerrarPanel();return;}p.classList.add('open');switchTab(tab);}
-function cerrarPanel(){document.getElementById('panel').classList.remove('open');ocultarPreviewZoom();}
+function cerrarPanel(){document.getElementById('panel').classList.remove('open');}
 function switchTab(tab){
-  panelTab=tab;ocultarPreviewZoom();
+  panelTab=tab;
   ['sesion','historial','stats','ajustes'].forEach(t=>{document.getElementById(`tc-${t}`).style.display=t===tab?'block':'none';const el=document.getElementById(`ptab-${t}`);if(el)el.classList.toggle('on',t===tab);});
   document.getElementById('panel-title').textContent=tab==='sesion'?'Men\u00fa':tab==='historial'?'Historial':'Estad\u00edsticas';
   if(tab==='historial')cargarHistorial();if(tab==='stats')cargarStats();
@@ -2756,7 +2767,7 @@ function mostrarZoomTip(){
   zoomTipMostrado = true;
   const tip = document.createElement('div');
   tip.id = 'zoom-tip';
-  tip.innerHTML = '&#128269; Ajusta el tamaño de las cartas con el slider <b>Zoom</b> en el menú';
+  tip.innerHTML = '&#128269; Ajusta el tamaño de las cartas con el botón <b>Zoom</b> en MENÚ › Ajustes';
   tip.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:200;'
     + 'background:rgba(10,10,10,.92);border:1px solid rgba(84,201,153,.4);border-radius:12px;'
     + 'padding:14px 22px;color:rgba(255,255,255,.9);font-size:12px;font-family:Outfit,sans-serif;'
@@ -2781,18 +2792,21 @@ function setScale(val){
 const DISP={movil:{n:'M\u00f3vil',base:60,d:'pantalla peque\u00f1a'},tablet:{n:'Tablet',base:85,d:'8\u201313 pulgadas'},portatil:{n:'Port\u00e1til',base:100,d:'13\u201316 pulgadas'},grande:{n:'Pantalla grande',base:130,d:'monitor de sobremesa'}};
 const K_DISP='ijmf_disp_v1';
 function dispGuardado(){try{const k=localStorage.getItem(K_DISP);return DISP[k]?k:null;}catch(e){return null;}}
-function baseZoom(){const k=dispGuardado();return k?DISP[k].base:100;}
+const K_ZB='ijmf_zoombase_v1';
+function zoomPersonal(){try{const c=parseInt(localStorage.getItem(K_ZB));return(c>=25&&c<=150)?c:null;}catch(e){return null;}}
+function baseZoom(){const c=zoomPersonal();if(c)return c;const k=dispGuardado();return k?DISP[k].base:100;}
 function zoomRel(v){return Math.max(25,Math.min(150,Math.round(v*baseZoom()/100)));}
 function detectarDisp(){const w=window.innerWidth||1280;return w<600?'movil':w<1100?'tablet':w<=1700?'portatil':'grande';}
 function mostrarModalDisp(){
   const det=detectarDisp();
   document.getElementById('disp-opciones').innerHTML=Object.keys(DISP).map(k=>
-    `<button class="${k===det?'det':''}" onclick="elegirDisp('${k}',true)">${DISP[k].n}${k===det?' \u00b7 detectado':''}<small>${DISP[k].d}</small></button>`).join('');
+    `<button class="${k===det?'det':''}" onclick="elegirDisp('${k}',true)">${DISP[k].n}${k===det?' \u00b7 detectado':''}<small>${DISP[k].d}</small></button>`).join('')
+    +`<button onclick="abrirZoom(true)">&#128269; Zoom / personalizar<small>ajusto yo el tama\u00f1o de las cartas</small></button>`;
   document.getElementById('modal-disp').classList.add('on');
 }
 function elegirDisp(k,inicio){
   if(!DISP[k])return;
-  try{localStorage.setItem(K_DISP,k);}catch(e){}
+  try{localStorage.setItem(K_DISP,k);localStorage.removeItem(K_ZB);}catch(e){}
   document.getElementById('modal-disp').classList.remove('on');
   setScale(baseZoom());
   dibujarDispChips();
@@ -2800,25 +2814,42 @@ function elegirDisp(k,inicio){
 }
 function dibujarDispChips(){
   const el=document.getElementById('disp-chips');if(!el)return;
-  const k=dispGuardado()||detectarDisp();
-  el.innerHTML=Object.keys(DISP).map(x=>`<button class="${x===k?'on':''}" onclick="elegirDisp('${x}',false)">${DISP[x].n}</button>`).join('');
+  const k=dispGuardado()||detectarDisp(),per=!!zoomPersonal();
+  el.innerHTML=Object.keys(DISP).map(x=>`<button class="${(!per&&x===k)?'on':''}" onclick="elegirDisp('${x}',false)">${DISP[x].n}</button>`).join('')
+    +(per?`<button class="on" onclick="abrirZoom(false)">Personalizado ${zoomPersonal()}%</button>`:'');
 }
+let _zoomInicio=false;
 function actualizarPreviewZoom(v){
   v=parseInt(v)||escala;
   const p=document.getElementById('zoom-prev');if(!p)return;
-  const cw=Math.round(180*v/100),ch=Math.round(120*v/100);
-  p.style.width=cw+'px';p.style.height=ch+'px';p.style.fontSize=Math.max(9,Math.round(cw/9))+'px';
+  const cw=Math.round(180*v/100);
+  p.style.fontSize=Math.max(9,Math.round(cw/9))+'px';
   if(!p.dataset.img){p.dataset.img='1';p.style.backgroundImage=`url(${SB_URL}/storage/v1/object/public/imagenes-IJM/dorso.jpg)`;}
   const wrap=document.getElementById('mesa-wrap');
   const util=Math.max(0,(wrap?wrap.clientWidth:window.innerWidth)-(cw+28)-14);
   const n=Math.max(1,Math.floor(util/(cw+8)));
-  document.getElementById('zoom-prev-txt').textContent=`${v}% \u00b7 ${n===1?"cabe 1 carta":"caben "+n+" cartas"} por fila`;
+  document.getElementById('zoom-prev-txt').textContent=n===1?'cabe 1 carta por fila':'caben '+n+' cartas por fila';
+  document.getElementById('zoom-ctl-val').textContent=v+'%';
 }
-function mostrarPreviewZoom(){document.getElementById('zoom-prev-wrap').classList.add('on');actualizarPreviewZoom(parseInt(document.getElementById('scale-slider').value));}
-function ocultarPreviewZoom(){const w=document.getElementById('zoom-prev-wrap');if(w)w.classList.remove('on');}
-function previewZoom(v){
-  document.getElementById('scale-val').textContent=parseInt(v)+'%';
-  mostrarPreviewZoom();actualizarPreviewZoom(parseInt(v));
+function abrirZoom(inicio){
+  _zoomInicio=!!inicio;
+  if(inicio){try{if(!dispGuardado())localStorage.setItem(K_DISP,detectarDisp());}catch(e){}document.getElementById('modal-disp').classList.remove('on');setScale(baseZoom());}
+  cerrarPanel();
+  document.getElementById('zoom-ctl').classList.add('on');
+  actualizarPreviewZoom(escala);
+}
+function zoomPaso(d){setScale(Math.max(25,Math.min(150,escala+d)));}
+function zoomReset(){
+  try{localStorage.removeItem(K_ZB);}catch(e){}
+  const k=dispGuardado()||detectarDisp();
+  setScale(DISP[k].base);dibujarDispChips();
+}
+function zoomListo(){
+  const k=dispGuardado()||detectarDisp();
+  try{if(escala!==DISP[k].base)localStorage.setItem(K_ZB,String(escala));else localStorage.removeItem(K_ZB);}catch(e){}
+  document.getElementById('zoom-ctl').classList.remove('on');
+  dibujarDispChips();
+  if(_zoomInicio){_zoomInicio=false;abrirSesionInicial();}
 }
 // Al cambiar el zoom, recoloca la columna de descarga para que no se monten las cartas
 function recolocarColumna(){
