@@ -817,6 +817,17 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #mazo-menu .fm-btn{padding:9px 12px;font-size:13px}
 #mazo-menu .fm-uno{font-size:17px;font-weight:900;padding:12px 14px;background:rgba(84,201,153,.25);border:1.5px solid var(--v);color:#fff}
 #mazo-menu .fm-uno:hover{background:rgba(84,201,153,.4)}
+#modal-seguir,#pantalla-salida{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+#modal-seguir.on,#pantalla-salida.on{display:flex}
+#pantalla-salida{z-index:950;background:linear-gradient(135deg,#1a1a1a,#2a2a2a,#1f1f1f)}
+#modal-seguir-box,#pantalla-salida-box{background:#222;border:1px solid rgba(84,201,153,.3);border-radius:14px;padding:24px 28px;text-align:center;max-width:320px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5);color:#fff;font-family:'Outfit',sans-serif}
+#modal-seguir-box h3,#pantalla-salida-box h3{font-size:15px;font-weight:700;margin-bottom:8px}
+#modal-seguir-box p,#pantalla-salida-box p{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:18px;line-height:1.55}
+#modal-seguir .modal-btns{display:flex;gap:8px}
+#modal-seguir .modal-btns button,#pantalla-salida-box button{flex:1;padding:12px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:800;text-transform:uppercase;font-family:'Outfit',sans-serif}
+#seguir-salir{background:rgba(255,255,255,.1);color:#fff}
+#seguir-seguir,#pantalla-salida-box button{background:var(--v);color:#fff}
+@media print{#modal-seguir,#pantalla-salida{display:none!important}}
 #mazo-menu .fm-tip{font-size:9px;color:rgba(255,255,255,.4);text-align:center;padding:3px 4px 1px}
 .chip-mazo{touch-action:manipulation}
 #mazo-menu .fm-sep{height:1px;background:rgba(255,255,255,.12);margin:2px 0}
@@ -1057,6 +1068,19 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     <button onclick="imprimirAntesDeCerrar()" style="width:100%;margin-top:10px;padding:9px;border-radius:8px;border:1px solid rgba(84,201,153,.4);background:transparent;color:#54C999;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;font-family:'Outfit',sans-serif">&#128424; Imprimir antes de cerrar</button>
   </div>
 </div>
+<div id="modal-seguir"><div id="modal-seguir-box">
+  <h3>&#9989; Mesa limpiada</h3>
+  <p id="modal-seguir-txt">&iquest;Quieres seguir con otra mesa o salir?</p>
+  <div class="modal-btns">
+    <button id="seguir-salir" onclick="salirApp()">Salir</button>
+    <button id="seguir-seguir" onclick="seguirSesion()">Seguir</button>
+  </div>
+</div></div>
+<div id="pantalla-salida"><div id="pantalla-salida-box">
+  <h3>Sesi&oacute;n cerrada</h3>
+  <p>Ya puedes cerrar esta pesta&ntilde;a o ventana.</p>
+  <button onclick="location.reload()">Volver a entrar</button>
+</div></div>
 <div id="modal-cantidad">
   <div id="modal-cantidad-box">
     <h3>&#9398; Configurar mantel circular</h3>
@@ -1147,7 +1171,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 15d</div>
+<div id="ribbon-prueba">PRUEBA 15f</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="toast"></div>
@@ -1658,6 +1682,7 @@ function actualizarBtnSesionToolbar(){
 }
 
 async function confirmarCerrarSesion(){
+  const _prevSes=sesionActual?{participante:sesionActual.participante,fecha:sesionActual.fecha}:null;
   const _mc=document.getElementById('modal-cerrar');_mc.classList.remove('on');_mc.style.display='';
   toast('Guardando sesi\u00f3n...');
 
@@ -1743,6 +1768,7 @@ async function confirmarCerrarSesion(){
   document.getElementById('btn-limpiar-despliegue').classList.remove('on');
   document.getElementById('subgrupo-activo-wrap').classList.remove('on');
   toast(quedaPendiente ? '💾 Sesión guardada en este dispositivo; se enviará sola a Supabase. Mesa limpiada.' : 'Sesión guardada ✅ Mesa limpiada', quedaPendiente?6000:2600);
+  if(_prevSes)mostrarSeguirSalir(_prevSes);
 }
 
 // ── PDF (captura completa de mesa) ──
@@ -2139,11 +2165,11 @@ function pedirLimpiar(){
 }
 async function guardarYLimpiar(){
   cerrarModal();
-  await confirmarCerrarSesion();   // guarda la sesi\u00f3n, limpia la mesa y cierra la sesi\u00f3n
-  if(!sesionActual) abrirSesionInicial();
+  await confirmarCerrarSesion();   // guarda la sesi\u00f3n, limpia la mesa y pregunta Seguir / Salir
 }
 function cerrarModal(){document.getElementById('modal').classList.remove('on');}
 function limpiarMesa(){
+  const _prevSes=sesionActual?{participante:sesionActual.participante,fecha:sesionActual.fecha}:null;
   zoomTipMostrado = false;
   window._escalaAntesMantel = undefined;cartasMesa.forEach(c=>c.remove());cartasMesa=[];cartaSeleccionada=null;cartasFlip=[];cerrarModal();actualizarContador();actualizarInfoSesion();document.getElementById('empty').classList.remove('hidden');setMantel(null);document.getElementById('btn-girar-todas').classList.remove('visible');document.getElementById('proposito-headers').classList.remove('visible');document.querySelectorAll('.pdf-overlay').forEach(d=>{if(d.parentNode)d.parentNode.removeChild(d);});
   // Tras limpiar, la sesión termina y hay que abrir otra para seguir
@@ -2152,8 +2178,34 @@ function limpiarMesa(){
   document.getElementById('sesion-activa-info').style.display='none';
   const _ip=document.getElementById('inp-participante');if(_ip)_ip.value='';
   actualizarBtnSesionToolbar();
+  if(_prevSes){mostrarSeguirSalir(_prevSes);return;}
   abrirSesionInicial();
   toast('Mesa limpiada. Abre otra sesi\u00f3n para continuar',3500);}
+
+// ── PRUEBA 15f: Seguir / Salir tras limpiar o guardar ──
+let _sesionSeguir=null;
+function mostrarSeguirSalir(prev){
+  _sesionSeguir=prev;
+  const nom=String(prev.participante||'').replace(/^\[PRUEBA\] /,'');
+  document.getElementById('modal-seguir-txt').innerHTML='&iquest;Quieres seguir con <b></b> en una mesa nueva o salir?';
+  document.querySelector('#modal-seguir-txt b').textContent=nom;
+  document.getElementById('modal-seguir').classList.add('on');
+}
+async function seguirSesion(){
+  const prev=_sesionSeguir;document.getElementById('modal-seguir').classList.remove('on');
+  if(!prev){abrirSesionInicial();return;}
+  const nom=String(prev.participante||'').replace(/^\[PRUEBA\] /,'');
+  document.getElementById('inp-participante').value=nom;
+  if(prev.fecha)document.getElementById('inp-fecha').value=prev.fecha;
+  await iniciarSesion();
+}
+function salirApp(){
+  _sesionSeguir=null;
+  document.getElementById('modal-seguir').classList.remove('on');
+  try{window.close();}catch(e){}
+  // Si el navegador no deja cerrar la ventana, se muestra una pantalla de salida
+  setTimeout(()=>{document.getElementById('pantalla-salida').classList.add('on');},250);
+}
 
 // ── PANEL ──
 function abrirPanel(tab){const p=document.getElementById('panel');if(p.classList.contains('open')&&panelTab===tab){cerrarPanel();return;}p.classList.add('open');switchTab(tab);}
@@ -2495,9 +2547,9 @@ function setMantel(nombre){
   document.getElementById('mantel-menu').classList.remove('on');
   cerrarMantelRow();
   // Saliendo de Propósito: devolver el zoom anterior solo si sigue en el 50 % forzado
-  if(mantelActual==='proposito'&&window._zoomProposito){
-    const _ant=window._escalaAntesMantel;window._zoomProposito=undefined;window._escalaAntesMantel=undefined;
-    if(_ant!==undefined&&escala===50){setScale(_ant);}
+  if(window._zoomProposito){
+    const _ant=window._escalaAntesMantel,_forz=window._zoomProposito;window._zoomProposito=undefined;window._escalaAntesMantel=undefined;
+    if(_ant!==undefined&&escala===_forz){setScale(_ant);}
   }
   if(nombre && escala<100){window._escalaAntesMantel=escala;setScale(100);document.getElementById('scale-slider').value=100;}
   else if(!nombre && window._escalaAntesMantel){setScale(window._escalaAntesMantel);document.getElementById('scale-slider').value=window._escalaAntesMantel;window._escalaAntesMantel=undefined;}
@@ -3491,6 +3543,10 @@ function selCantidad(n){
 function confirmarCircular(){
   document.getElementById('modal-cantidad').classList.remove('on');
   document.getElementById('modal-cantidad').style.display='none';
+  // Mantel circular: zoom 75 % (se recuerda el anterior para devolverlo al salir)
+  if(window._escalaAntesMantel===undefined&&escala!==75){window._escalaAntesMantel=escala;}
+  if(escala!==75){setScale(75);}
+  window._zoomProposito=75;
   activarMantelCircular();
 }
 
