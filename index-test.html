@@ -1207,7 +1207,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 15l</div>
+<div id="ribbon-prueba">PRUEBA 15m</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="subgrupo-activo-wrap">
@@ -1888,6 +1888,8 @@ async function generarPDF(sesion, cartas, notas){
     _minL=Math.min(_minL,el.offsetLeft);_minT=Math.min(_minT,el.offsetTop);
   });
   if(_maxR<=0)_maxR=_mesaEl.offsetWidth; if(_maxB<=0)_maxB=1;
+  // Con mantel: el zoom debe contar todo el mantel (ancho de la mesa y alto visible), no solo las cartas
+  if(mantelActual){_maxR=Math.max(_maxR,_mesaEl.offsetWidth);_maxB=Math.max(_maxB,document.getElementById('mesa-wrap').offsetHeight);}
   // Recorte: imprimir desde la primera carta (con un margen de 12 px). Con mantel no se recorta.
   let _offL=0,_offT=0;
   if(!mantelActual&&_minL<1e9){_offL=Math.max(0,Math.floor(_minL-12));_offT=Math.max(0,Math.floor(_minT-12));}
