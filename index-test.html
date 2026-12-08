@@ -817,6 +817,27 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #mazo-menu .fm-btn{padding:9px 12px;font-size:13px}
 #mazo-menu .fm-uno{font-size:17px;font-weight:900;padding:12px 14px;background:rgba(84,201,153,.25);border:1.5px solid var(--v);color:#fff}
 #mazo-menu .fm-uno:hover{background:rgba(84,201,153,.4)}
+#pantalla-box{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+#pantalla-box>label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px}
+#scale-val{color:var(--v)}
+#scale-slider{width:100%;accent-color:var(--v);cursor:pointer;touch-action:none}
+#disp-chips{display:flex;gap:6px;flex-wrap:wrap}
+#disp-chips button{flex:1;min-width:70px;padding:9px 6px;border-radius:8px;border:1.5px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.7);font-size:11px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer}
+#disp-chips button.on{border-color:var(--v);color:#fff;background:rgba(84,201,153,.18)}
+#zoom-prev-wrap{display:none;margin-top:10px;text-align:center}
+#zoom-prev-wrap.on{display:block}
+#zoom-prev{margin:0 auto;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:#1c3a30 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-weight:900;letter-spacing:2px;overflow:hidden}
+#zoom-prev-txt{display:block;margin-top:6px;font-size:10px;color:rgba(255,255,255,.5)}
+#modal-disp{position:fixed;inset:0;z-index:720;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+#modal-disp.on{display:flex}
+#modal-disp-box{background:#222;border:1px solid rgba(84,201,153,.3);border-radius:14px;padding:24px 22px;text-align:center;max-width:360px;width:92%;color:#fff;font-family:'Outfit',sans-serif}
+#modal-disp-box h3{font-size:15px;font-weight:700;margin-bottom:6px}
+#modal-disp-box p{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:16px}
+#disp-opciones{display:flex;flex-direction:column;gap:8px}
+#disp-opciones button{padding:13px;border-radius:10px;border:1.5px solid rgba(84,201,153,.35);background:rgba(255,255,255,.04);color:#fff;font-size:13px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer}
+#disp-opciones button.det{border-color:var(--v);background:rgba(84,201,153,.2)}
+#disp-opciones small{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.5);margin-top:2px}
+@media print{#modal-disp{display:none!important}}
 #modal-seguir,#pantalla-salida{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 #modal-seguir.on,#pantalla-salida.on{display:flex}
 #pantalla-salida{z-index:950;background:linear-gradient(135deg,#1a1a1a,#2a2a2a,#1f1f1f)}
@@ -925,11 +946,6 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     </div>
     <button id="chip-grupos" class="col-btn" onclick="toggleGruposRow(event)" style="display:none;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 11px;border-color:rgba(84,201,153,.3);color:rgba(255,255,255,.7)">GRUPOS</button>
     <div style="flex:1"></div>
-    <div style="display:flex;align-items:center;gap:5px;margin-right:4px">
-      <span style="font-size:9px;color:rgba(255,255,255,.35);font-weight:700">&#128269;</span>
-      <input id="scale-slider" type="range" min="25" max="150" value="100" oninput="setScale(this.value)" style="width:70px;accent-color:var(--v);height:3px;cursor:pointer">
-      <span id="scale-val" style="font-size:9px;font-weight:700;color:var(--v);min-width:26px">50%</span>
-    </div>
     <button id="btn-limpiar" onclick="pedirLimpiar()">&#128465; Limpiar</button>
     <button id="btn-menu-tb" class="col-btn" onclick="abrirPanel('sesion')" style="font-size:11px;font-weight:800;padding:3px 11px;border-color:rgba(84,201,153,.55);color:var(--v)">&#9776; MEN&#218;</button>
   </div><!-- end toolbar-row2 -->
@@ -991,6 +1007,13 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
         <label for="inp-cmd">Utilidades</label>
         <input id="inp-cmd" type="text" placeholder="Escribe un comando y pulsa Intro" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')ejecutarComando(this.value)">
         <small id="cmd-ayuda"></small>
+      </div>
+      <div id="pantalla-box">
+        <label>Pantalla</label>
+        <div id="disp-chips"></div>
+        <label style="margin-top:12px">Tama&#241;o de las cartas <span id="scale-val">100%</span></label>
+        <input id="scale-slider" type="range" min="25" max="150" value="100" oninput="previewZoom(this.value)" onchange="setScale(this.value)" onpointerdown="mostrarPreviewZoom()">
+        <div id="zoom-prev-wrap"><div id="zoom-prev"><span>IJM</span></div><small id="zoom-prev-txt"></small></div>
       </div>
     </div>
     <div id="tc-historial" style="display:none">
@@ -1068,6 +1091,11 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
     <button onclick="imprimirAntesDeCerrar()" style="width:100%;margin-top:10px;padding:9px;border-radius:8px;border:1px solid rgba(84,201,153,.4);background:transparent;color:#54C999;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;font-family:'Outfit',sans-serif">&#128424; Imprimir antes de cerrar</button>
   </div>
 </div>
+<div id="modal-disp"><div id="modal-disp-box">
+  <h3>&#128241; &iquest;En qu&eacute; pantalla trabajas?</h3>
+  <p>Ajusta el tama&ntilde;o de las cartas. Lo recordar&eacute; en este dispositivo.</p>
+  <div id="disp-opciones"></div>
+</div></div>
 <div id="modal-seguir"><div id="modal-seguir-box">
   <h3>&#9989; Mesa limpiada</h3>
   <p id="modal-seguir-txt">&iquest;Quieres seguir con otra mesa o salir?</p>
@@ -1171,7 +1199,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   </div>
   <div id="dash-body"><div class="empty-p"><div class="ei">&#8987;</div>Calculando...</div></div>
 </div>
-<div id="ribbon-prueba">PRUEBA 15f</div>
+<div id="ribbon-prueba">PRUEBA 15g</div>
 <div id="sync-bar" onclick="verEstado()"></div>
 <button id="btn-vaciar-descarga" onclick="vaciarDescarga()" title="Vaciar la zona de descarga (todas las cartas que siguen en ella)"><svg viewBox="0 0 16 16" fill="none" width="13" height="13"><path d="M3 4h10M6 4V3h4v1M5 4v8h6V4H5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="7" y1="7" x2="7" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="vd-t">Descarga</span></button>
 <div id="toast"></div>
@@ -1215,12 +1243,11 @@ async function doLogin(){
     toast(`Bienvenido, ${usuario.nombre} \u{1F44B}`);
     cargarGrupos();
     actualizarBtnSesionToolbar();
-    // Sincronizar escala con el slider al iniciar
-    const sliderVal = parseInt(document.getElementById('scale-slider').value) || 100;
-    setScale(sliderVal);
     iniciarRefreshJWT();
     iniciarSincro();
-    abrirSesionInicial();
+    dibujarDispChips();
+    if(dispGuardado()){setScale(baseZoom());abrirSesionInicial();}
+    else mostrarModalDisp();
   }catch(e){errEl.textContent=e.message;}
   document.getElementById('btn-login').textContent='Entrar';
 }
@@ -1655,7 +1682,7 @@ async function iniciarSesion(){
     sesionActual={...row,hora};
   }catch(e){sesionActual={id:null,participante,fecha,hora,local:true,n_cartas:0};avisoLocal=motivoCorto(e);}
   window._escalaAntesMantel=undefined;window._zoomProposito=undefined;
-  if(escala!==100)setScale(100);
+  if(escala!==baseZoom())setScale(baseZoom());
   document.getElementById('sesion-form').style.display='none';
   document.getElementById('sesion-activa-info').style.display='block';
   document.getElementById('info-participante').textContent=participante;
@@ -1740,8 +1767,8 @@ async function confirmarCerrarSesion(){
     titulo: sesionActual.participante, sesId: sesionActual.id||null,
     post: { participante: sesionActual.participante, fecha: sesionActual.fecha,
             facilitador_id: usuario.id, facilitador_nombre: usuario.nombre,
-            n_cartas: cartasData.length, mantel: mantelGuardar, escala_zoom: escala },
-    patch: { n_cartas: cartasData.length, mantel: mantelGuardar, escala_zoom: escala },
+            n_cartas: cartasData.length, mantel: mantelGuardar, escala_zoom: Math.round(escala*100/baseZoom()) },
+    patch: { n_cartas: cartasData.length, mantel: mantelGuardar, escala_zoom: Math.round(escala*100/baseZoom()) },
     cartas: cartasData, elementos: elementosData, pasos: {}, amb: {}
   };
   modCola(c => { c.items.push(itCierre); });
@@ -2209,9 +2236,9 @@ function salirApp(){
 
 // ── PANEL ──
 function abrirPanel(tab){const p=document.getElementById('panel');if(p.classList.contains('open')&&panelTab===tab){cerrarPanel();return;}p.classList.add('open');switchTab(tab);}
-function cerrarPanel(){document.getElementById('panel').classList.remove('open');}
+function cerrarPanel(){document.getElementById('panel').classList.remove('open');ocultarPreviewZoom();}
 function switchTab(tab){
-  panelTab=tab;
+  panelTab=tab;ocultarPreviewZoom();
   ['sesion','historial','stats','ajustes'].forEach(t=>{document.getElementById(`tc-${t}`).style.display=t===tab?'block':'none';const el=document.getElementById(`ptab-${t}`);if(el)el.classList.toggle('on',t===tab);});
   document.getElementById('panel-title').textContent=tab==='sesion'?'Men\u00fa':tab==='historial'?'Historial':'Estad\u00edsticas';
   if(tab==='historial')cargarHistorial();if(tab==='stats')cargarStats();
@@ -2284,9 +2311,9 @@ async function reproducirSesion(sesionId){
 
     cerrarPanel();
     // Restaurar zoom de la sesión
-    if(ses?.escala_zoom && ses.escala_zoom !== escala){
-      setScale(ses.escala_zoom);
-      document.getElementById('scale-slider').value = ses.escala_zoom;
+    if(ses?.escala_zoom){
+      const _ez=Math.max(25,Math.min(150,Math.round(ses.escala_zoom*baseZoom()/100)));
+      if(_ez!==escala)setScale(_ez);
     }
     await new Promise(r=>setTimeout(r,80));
 
@@ -2551,7 +2578,7 @@ function setMantel(nombre){
     const _ant=window._escalaAntesMantel,_forz=window._zoomProposito;window._zoomProposito=undefined;window._escalaAntesMantel=undefined;
     if(_ant!==undefined&&escala===_forz){setScale(_ant);}
   }
-  if(nombre && escala<100){window._escalaAntesMantel=escala;setScale(100);document.getElementById('scale-slider').value=100;}
+  if(nombre && escala<baseZoom()){window._escalaAntesMantel=escala;setScale(baseZoom());}
   else if(!nombre && window._escalaAntesMantel){setScale(window._escalaAntesMantel);document.getElementById('scale-slider').value=window._escalaAntesMantel;window._escalaAntesMantel=undefined;}
   document.querySelectorAll('.mantel-opt').forEach(o => o.classList.remove('on'));
 
@@ -2741,10 +2768,69 @@ function mostrarZoomTip(){
 }
 
 function setScale(val){
+  const _ant=escala;
   escala = parseInt(val);
   document.getElementById('scale-val').textContent = escala + '%';
   document.getElementById('scale-slider').value = escala;
   aplicarEscala();
+  if(_ant!==escala)recolocarColumna();
+  actualizarPreviewZoom(escala);
+}
+
+// ── PRUEBA 15g: dispositivo, zoom base y carta de muestra ──
+const DISP={movil:{n:'M\u00f3vil',base:60,d:'pantalla peque\u00f1a'},tablet:{n:'Tablet',base:85,d:'8\u201313 pulgadas'},portatil:{n:'Port\u00e1til',base:100,d:'13\u201316 pulgadas'},grande:{n:'Pantalla grande',base:130,d:'monitor de sobremesa'}};
+const K_DISP='ijmf_disp_v1';
+function dispGuardado(){try{const k=localStorage.getItem(K_DISP);return DISP[k]?k:null;}catch(e){return null;}}
+function baseZoom(){const k=dispGuardado();return k?DISP[k].base:100;}
+function zoomRel(v){return Math.max(25,Math.min(150,Math.round(v*baseZoom()/100)));}
+function detectarDisp(){const w=window.innerWidth||1280;return w<600?'movil':w<1100?'tablet':w<=1700?'portatil':'grande';}
+function mostrarModalDisp(){
+  const det=detectarDisp();
+  document.getElementById('disp-opciones').innerHTML=Object.keys(DISP).map(k=>
+    `<button class="${k===det?'det':''}" onclick="elegirDisp('${k}',true)">${DISP[k].n}${k===det?' \u00b7 detectado':''}<small>${DISP[k].d}</small></button>`).join('');
+  document.getElementById('modal-disp').classList.add('on');
+}
+function elegirDisp(k,inicio){
+  if(!DISP[k])return;
+  try{localStorage.setItem(K_DISP,k);}catch(e){}
+  document.getElementById('modal-disp').classList.remove('on');
+  setScale(baseZoom());
+  dibujarDispChips();
+  if(inicio)abrirSesionInicial();
+}
+function dibujarDispChips(){
+  const el=document.getElementById('disp-chips');if(!el)return;
+  const k=dispGuardado()||detectarDisp();
+  el.innerHTML=Object.keys(DISP).map(x=>`<button class="${x===k?'on':''}" onclick="elegirDisp('${x}',false)">${DISP[x].n}</button>`).join('');
+}
+function actualizarPreviewZoom(v){
+  v=parseInt(v)||escala;
+  const p=document.getElementById('zoom-prev');if(!p)return;
+  const cw=Math.round(180*v/100),ch=Math.round(120*v/100);
+  p.style.width=cw+'px';p.style.height=ch+'px';p.style.fontSize=Math.max(9,Math.round(cw/9))+'px';
+  if(!p.dataset.img){p.dataset.img='1';p.style.backgroundImage=`url(${SB_URL}/storage/v1/object/public/imagenes-IJM/dorso.jpg)`;}
+  const wrap=document.getElementById('mesa-wrap');
+  const util=Math.max(0,(wrap?wrap.clientWidth:window.innerWidth)-(cw+28)-14);
+  const n=Math.max(1,Math.floor(util/(cw+8)));
+  document.getElementById('zoom-prev-txt').textContent=`${v}% \u00b7 ${n===1?"cabe 1 carta":"caben "+n+" cartas"} por fila`;
+}
+function mostrarPreviewZoom(){document.getElementById('zoom-prev-wrap').classList.add('on');actualizarPreviewZoom(parseInt(document.getElementById('scale-slider').value));}
+function ocultarPreviewZoom(){const w=document.getElementById('zoom-prev-wrap');if(w)w.classList.remove('on');}
+function previewZoom(v){
+  document.getElementById('scale-val').textContent=parseInt(v)+'%';
+  mostrarPreviewZoom();actualizarPreviewZoom(parseInt(v));
+}
+// Al cambiar el zoom, recoloca la columna de descarga para que no se monten las cartas
+function recolocarColumna(){
+  try{
+    if(!cartasColumna||!cartasColumna.length)return;
+    const col=cartasColumna.filter(c=>c.parentNode&&(parseInt(c.style.left)||0)<30);
+    if(!col.length)return;
+    col.sort((a,b)=>(parseInt(a.style.top)||0)-(parseInt(b.style.top)||0));
+    const ch=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ch'))||120;
+    const y0=parseInt(col[0].style.top)||38;
+    col.forEach((c,i)=>{c.style.top=(y0+i*(ch+4+8))+'px';});
+  }catch(e){}
 }
 
 function aplicarEscala(){
@@ -3544,9 +3630,10 @@ function confirmarCircular(){
   document.getElementById('modal-cantidad').classList.remove('on');
   document.getElementById('modal-cantidad').style.display='none';
   // Mantel circular: zoom 75 % (se recuerda el anterior para devolverlo al salir)
-  if(window._escalaAntesMantel===undefined&&escala!==75){window._escalaAntesMantel=escala;}
-  if(escala!==75){setScale(75);}
-  window._zoomProposito=75;
+  const _zc=zoomRel(75);
+  if(window._escalaAntesMantel===undefined&&escala!==_zc){window._escalaAntesMantel=escala;}
+  if(escala!==_zc){setScale(_zc);}
+  window._zoomProposito=_zc;
   activarMantelCircular();
 }
 
@@ -3710,9 +3797,10 @@ function setMantelProposito(){
   overlay.innerHTML='';
   document.querySelectorAll('.mantel-opt').forEach(o=>o.classList.remove('on'));
   document.getElementById('mo-proposito').classList.add('on');
-  if(window._escalaAntesMantel===undefined&&escala!==50){window._escalaAntesMantel=escala;}
-  if(escala!==50){setScale(50);}
-  window._zoomProposito=50;
+  const _zp=zoomRel(50);
+  if(window._escalaAntesMantel===undefined&&escala!==_zp){window._escalaAntesMantel=escala;}
+  if(escala!==_zp){setScale(_zp);}
+  window._zoomProposito=_zp;
   mantelActual = 'proposito';
   colocarCartasProposito();
 }
