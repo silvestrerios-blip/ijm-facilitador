@@ -817,6 +817,8 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
 #mazo-menu .fm-btn{padding:9px 12px;font-size:13px}
 #mazo-menu .fm-uno{font-size:17px;font-weight:900;padding:12px 14px;background:rgba(84,201,153,.25);border:1.5px solid var(--v);color:#fff}
 #mazo-menu .fm-uno:hover{background:rgba(84,201,153,.4)}
+#mazo-menu .fm-tip{font-size:9px;color:rgba(255,255,255,.4);text-align:center;padding:3px 4px 1px}
+.chip-mazo{touch-action:manipulation}
 #mazo-menu .fm-sep{height:1px;background:rgba(255,255,255,.12);margin:2px 0}
 #mazo-menu .fm-del{color:#ff7070;border:1px solid rgba(255,90,90,.4);background:rgba(255,80,80,.06)}
 #mazo-menu .fm-del:hover{background:rgba(255,80,80,.25);color:#fff}
@@ -1006,6 +1008,7 @@ body.prueba #toolbar{border-bottom:3px solid #E08A00}
   <button class="fm-btn" onclick="elegirMazoOpc(2)">2 cartas</button>
   <button class="fm-btn" onclick="elegirMazoOpc(3)">3 cartas</button>
   <button class="fm-btn" onclick="elegirMazoOpc(5)">5 cartas</button>
+  <div class="fm-tip">doble toque en el bot&oacute;n = 1 carta</div>
 </div>
 <div id="flecha-menu">
   <button class="fm-btn" onclick="document.getElementById('flecha-menu').classList.remove('on');crearNota()">&#9998; Nota</button>
@@ -1627,6 +1630,8 @@ async function iniciarSesion(){
     const [row]=await sbAuth('sesiones',{method:'POST',body:{participante,fecha,facilitador_id:usuario.id,facilitador_nombre:usuario.nombre,n_cartas:0}});
     sesionActual={...row,hora};
   }catch(e){sesionActual={id:null,participante,fecha,hora,local:true,n_cartas:0};avisoLocal=motivoCorto(e);}
+  window._escalaAntesMantel=undefined;window._zoomProposito=undefined;
+  if(escala!==100)setScale(100);
   document.getElementById('sesion-form').style.display='none';
   document.getElementById('sesion-activa-info').style.display='block';
   document.getElementById('info-participante').textContent=participante;
@@ -2489,6 +2494,11 @@ function cerrarMantelRow(){
 function setMantel(nombre){
   document.getElementById('mantel-menu').classList.remove('on');
   cerrarMantelRow();
+  // Saliendo de Propósito: devolver el zoom anterior solo si sigue en el 50 % forzado
+  if(mantelActual==='proposito'&&window._zoomProposito){
+    const _ant=window._escalaAntesMantel;window._zoomProposito=undefined;window._escalaAntesMantel=undefined;
+    if(_ant!==undefined&&escala===50){setScale(_ant);}
+  }
   if(nombre && escala<100){window._escalaAntesMantel=escala;setScale(100);document.getElementById('scale-slider').value=100;}
   else if(!nombre && window._escalaAntesMantel){setScale(window._escalaAntesMantel);document.getElementById('scale-slider').value=window._escalaAntesMantel;window._escalaAntesMantel=undefined;}
   document.querySelectorAll('.mantel-opt').forEach(o => o.classList.remove('on'));
@@ -2832,12 +2842,18 @@ function crearFlecha(dir){
 
 // ── PRUEBA 14: desplegable de IJM / N / S ──
 let MAZO_MENU=null;
+let _ultClickMazo={mazo:null,t:0};
 const MAZO_TIT={general:'IJM',s:'S \u00b7 Sentimientos',n:'N \u00b7 Necesidades'};
 function toggleMazoMenu(e,mazo){
   e.stopPropagation();
   const m=document.getElementById('mazo-menu');
   const btn=e.currentTarget.getBoundingClientRect();
   document.getElementById('flecha-menu').classList.remove('on');
+  const _ahora=Date.now();
+  if(_ultClickMazo.mazo===mazo&&_ahora-_ultClickMazo.t<350){
+    _ultClickMazo={mazo:null,t:0};cerrarMazoMenu();sacarCarta(mazo,null);return;
+  }
+  _ultClickMazo={mazo,t:_ahora};
   if(m.classList.contains('on')&&MAZO_MENU===mazo){cerrarMazoMenu();return;}
   MAZO_MENU=mazo;
   document.getElementById('mazo-menu-tit').textContent=MAZO_TIT[mazo]||mazo;
@@ -3635,6 +3651,9 @@ function setMantelProposito(){
   overlay.innerHTML='';
   document.querySelectorAll('.mantel-opt').forEach(o=>o.classList.remove('on'));
   document.getElementById('mo-proposito').classList.add('on');
+  if(window._escalaAntesMantel===undefined&&escala!==50){window._escalaAntesMantel=escala;}
+  if(escala!==50){setScale(50);}
+  window._zoomProposito=50;
   mantelActual = 'proposito';
   colocarCartasProposito();
 }
